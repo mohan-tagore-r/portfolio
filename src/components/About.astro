@@ -15,7 +15,7 @@ import { sentences } from '../lib/voice';
         <div class="wave" aria-hidden="true">{[10, 22, 34, 18, 28, 12].map((h, i) => <i style={`height:${h}px;animation-delay:${i * -0.17}s`} />)}</div>
         <div>
           <h3>Lucy</h3>
-          <p>Mohan's voice guide. Scripted, answers only from his resume and playbook.</p>
+          <p>Mohan's voice guide. Scripted, answers only from his resume.</p>
         </div>
         <button type="button" class="button primary" id="lucy-play">Play intro</button>
       </div>
@@ -135,6 +135,22 @@ import { sentences } from '../lib/voice';
       a.href = r.link;
       a.textContent = `See ${document.querySelector(`${r.link} h2`)?.textContent ?? 'more'}`;
       caption.append(a);
+    }
+    if (r.related) {
+      const { title, reply: next } = r.related;
+      const p = document.createElement('p');
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'link';
+      b.textContent = title;
+      b.addEventListener('click', () => {
+        cancelMic();
+        show(next, 'Play again');
+        speak();
+        (play.hidden ? input : play).focus(); // The button just clicked is gone.
+      });
+      p.append('Related: ', b);
+      caption.append(p);
     }
   };
   const intro: Reply = { kind: 'self', short: playbook.voice.intro, detail: '' };

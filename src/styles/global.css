@@ -156,6 +156,7 @@ dd { max-width: 44rem; }
 #caption { margin-top: 1.25rem; display: grid; gap: 0.5rem; align-content: start; min-height: 13rem; }
 #caption .detail, .speaking .said { color: var(--muted); }
 .speaking .said.now { color: var(--text); }
+#caption .link { font: inherit; min-height: 2.75rem; padding: 0; border: 0; background: none; color: var(--store); text-align: left; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
 #caption a { justify-self: start; padding-block: 0.625rem; }
 #ask-form { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--line); }
 #ask-form label { font-weight: 500; }

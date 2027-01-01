@@ -10,7 +10,7 @@
         "what are you",
         "lucy"
       ],
-      "answer": "I'm Lucy, Mohan's voice guide. I'm scripted and answer only from his resume and playbook."
+      "answer": "I'm Lucy, Mohan's voice guide. I'm scripted and answer only from his resume."
     },
     "person": "third",
     "pronounsMeanMohan": [
@@ -70,6 +70,8 @@
     {
       "id": "L3",
       "title": "Why did Mohan choose a modular monolith?",
+      "leadsFor": ["microservices"],
+      "related": "L22",
       "keywords": [
         "monolith",
         "modular monolith",
@@ -696,7 +698,8 @@
       "manager",
       "boss"
     ],
-    "answer": "That's best discussed with Mohan directly. You can email him from the contact section. Meanwhile, ask me about his architecture work, production experience or leadership."
+    "answer": "That's best discussed with Mohan directly. You can email him from the contact section. Meanwhile, ask me about his architecture work, production experience or leadership.",
+    "noMatch": "I don't have that in Mohan's resume yet. Try asking about his architecture work, Java, messaging, AWS or leadership."
   },
   "synonyms": {
     "k8s": "kubernetes",

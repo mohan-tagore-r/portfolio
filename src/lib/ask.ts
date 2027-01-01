@@ -10,14 +10,19 @@ export interface Entry {
   shortAnswer: string;
   detail: string;
   sectionLink: string;
+  /** Topics this entry answers first when asked on their own, even if another entry fits better. */
+  leadsFor?: string[];
+  /** Entry offered as a "Related" link after answering one of those topics. */
+  related?: string;
 }
 export interface Playbook {
   voice: { intro: string; self: { keywords: string[]; answer: string }; pronounsMeanMohan: string[] };
   entries: Entry[];
-  fallback: { triggers: string[]; answer: string };
+  /** `answer` is for off-limits questions, `noMatch` for anything the playbook does not cover. */
+  fallback: { triggers: string[]; answer: string; noMatch: string };
   synonyms: Record<string, string>;
 }
-export interface Reply { kind: 'entry' | 'self' | 'fallback'; id?: string; short: string; detail: string; link?: string }
+export interface Reply { kind: 'entry' | 'self' | 'offLimits' | 'noMatch'; id?: string; short: string; detail: string; link?: string; related?: { title: string; reply: Reply } }
 
 /** Words that carry no topic. */
 const FILLER = new Set(
@@ -36,6 +41,8 @@ const HINTS: Record<string, string> = {
   strengths: 'achievements', strength: 'achievements', accomplishments: 'achievements', projects: 'built', project: 'built',
   proud: 'achievements', industry: 'profile', industries: 'profile', domain: 'profile', domains: 'profile', senior: 'profile', live: 'profile',
   summarize: 'summary', summarise: 'summary', build: 'built', led: 'lead', managed: 'management', manage: 'management', technologies: 'stack', languages: 'stack',
+  contact: 'available', email: 'available', mail: 'available', phone: 'available', linkedin: 'available', github: 'available', reach: 'available',
+  resume: 'available', cv: 'available',
   study: 'education', studied: 'education', mentored: 'mentor', hired: 'hiring',
 };
 
@@ -95,7 +102,8 @@ export function createLucy(book: Playbook) {
       w.length < 6 || vocabulary.has(w) || stems.has(stem(w)) || FILLER.has(w) ? w : ([...vocabulary].find((k) => k.length >= 6 && oneTypoApart(w, k)) ?? w));
   };
 
-  const fallback: Reply = { kind: 'fallback', short: book.fallback.answer, detail: '', link: '#contact' };
+  const offLimits: Reply = { kind: 'offLimits', short: book.fallback.answer, detail: '', link: '#contact' };
+  const noMatch: Reply = { kind: 'noMatch', short: book.fallback.noMatch, detail: '' };
   const self: Reply = { kind: 'self', short: book.voice.self.answer, detail: '' };
   const found = (e: Entry): Reply => ({ kind: 'entry', id: e.id, short: e.shortAnswer, detail: e.detail, link: e.sectionLink });
   /** Positions in `text` covered by `phrase`, or none. */
@@ -107,7 +115,7 @@ export function createLucy(book: Playbook) {
   return function reply(question: string): Reply {
     const raw = tidy(words(question));
     const text = raw.join(' ');
-    if (!raw.length) return fallback;
+    if (!raw.length) return noMatch;
 
     // "Who are you working for?" is about Mohan, so it must win over "who are you".
     const asWritten = entries.find((e) => e.variants.some((v) => v.raw === text));
@@ -121,7 +129,7 @@ export function createLucy(book: Playbook) {
     if (isSelf) return self;
 
     const has = new Set(raw);
-    if (book.fallback.triggers.some((t) => words(t).every((w) => has.has(w)))) return fallback;
+    if (book.fallback.triggers.some((t) => words(t).every((w) => has.has(w)))) return offLimits;
 
     const exact = sequence(raw).filter((w) => w !== '@').join(' ');
     const known = exact && entries.find((e) => e.variants.some((v) => v.exact === exact));
@@ -134,6 +142,13 @@ export function createLucy(book: Playbook) {
     const asked = seq.flatMap((w, i) => (isTopic(w) ? i : []));
     // "who" and "about" count only when nothing more specific was asked.
     const soft = !asked.length;
+
+    const topic = [...new Set(asked.map((i) => seq[i]))].join(' ');
+    const lead = topic && book.entries.find((e) => e.leadsFor?.some((t) => sequence(words(t)).join(' ') === topic));
+    if (lead) {
+      const next = book.entries.find((e) => e.id === lead.related);
+      return { ...found(lead), ...(next && { related: { title: next.title, reply: found(next) } }) };
+    }
 
     const scored = entries.map(({ entry, title, keywords, variants }) => {
       const covered = new Set<number>();
@@ -155,7 +170,7 @@ export function createLucy(book: Playbook) {
       return { entry, score: fits ? points * coverage + similar - keywords.length / 100 : 0 };
     });
     const best = scored.reduce((a, b) => (b.score > a.score ? b : a));
-    return best.score > 0.3 ? found(best.entry) : fallback;
+    return best.score > 0.3 ? found(best.entry) : noMatch;
   };
 }
 

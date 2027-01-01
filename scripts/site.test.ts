@@ -1,0 +1,88 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import middleware from '../middleware.ts';
+import { ask, findSetAnswer } from '../src/lib/ask.ts';
+import { profile } from '../src/data/profile.ts';
+import { facts } from '../src/lib/facts.ts';
+import { pickVoice, speakable } from '../src/lib/voice.ts';
+import { curlCard, llmsTxt, resumeJson } from '../src/lib/text.ts';
+
+const top = (q: string) => ask(q, facts)[0];
+
+test('answers common recruiter questions from the resume', () => {
+  assert.match(top('Does he know Redis?')!.text, /Redis/);
+  assert.match(top('How big a team has he led?')!.text, /20|team of 10/);
+  assert.equal(top('How do I contact him?')!.source, 'Contact');
+  assert.match(top('What is his current role?')!.text, /Senior Team Lead/);
+  assert.match(top('incident response')!.text, /incident/i);
+  assert.equal(top('education')!.source, 'Education');
+});
+
+test('understands spoken questions', () => {
+  const cases: [string, RegExp][] = [
+    ['has Mohan worked with rabbit MQ', /RabbitMQ/],
+    ['do you know post gres', /PostgreSQL/],
+    ['what about mongo DB', /MongoDB/],
+    ['tell me about micro services', /microservices/i],
+    ['how do I get in touch', /Get in touch/],
+    ['what did Mohan do at Go Digit', /Go Digit|endorsement/i],
+    ['where did Mohan study', /PSG/],
+    ['what is the biggest team Mohan has led', /20/],
+  ];
+  for (const [q, want] of cases) assert.match(top(q)?.text ?? 'nothing', want, q);
+});
+
+test('uses set answers for common recruiter questions, and only for those', () => {
+  const set = (q: string) => findSetAnswer(q, profile.lucyAnswers)?.href;
+  const cases: [string, string | undefined][] = [
+    ['Tell me about yourself', '#about'],
+    ['tell me about Mohan', '#about'],
+    ['Who are you?', '#about'],
+    ['Who is Mohan Tagore R?', '#about'],
+    ['Why should we hire Mohan?', '#impact'],
+    ["What are Mohan's strengths?", '#impact'],
+    ['How would you scale the platform?', '#ten-x-architecture'],
+    ['What languages do you speak?', '#about'],
+    ['does he speak Hindi', '#about'],
+    ['Why are you leaving your job?', '#contact'],
+    ["What's the notice period?", '#contact'],
+    ['salary expectation', '#contact'],
+    ['Has Mohan hired people?', undefined],
+    ['Tell me about your skills', undefined],
+    ['tell me about Mohan at Accenture', undefined],
+    ['Which languages does Mohan code in?', undefined],
+    ['How many users?', undefined],
+    ['What was the biggest team?', undefined],
+  ];
+  for (const [q, want] of cases) assert.equal(set(q), want, q);
+  assert.match(top('Where did Mohan work before?')!.text, /^(Go Digit|Accenture)/);
+});
+
+test('returns nothing for topics the resume does not cover', () => {
+  for (const q of ['kubernetes', 'salary', 'k8s', 'the', '']) assert.deepEqual(ask(q, facts), [], q);
+});
+
+test('generated files never publish placeholders or TODOs', () => {
+  const site = 'https://example.com';
+  const out = llmsTxt(site) + curlCard(site) + JSON.stringify(resumeJson(site)) + JSON.stringify(facts);
+  assert.doesNotMatch(out, /EMAIL_HERE|_URL|DESIGN_LINK|TODO|Confirm/);
+});
+
+test('middleware answers curl and ignores browsers', async () => {
+  const req = (ua: string) => new Request('https://example.com/', { headers: { 'user-agent': ua } });
+  assert.match(await middleware(req('curl/8.9.1'))!.text(), /Mohan Tagore R/);
+  assert.equal(middleware(req('Mozilla/5.0')), undefined);
+});
+
+test('Lucy reads symbols as words', () => {
+  assert.equal(speakable('400K+ farmers, p95 < 300 ms'), 'over 400 thousand farmers, 95th percentile under 300 milliseconds');
+  assert.equal(speakable('~30% → ~1%'), 'about 30% to about 1%');
+  for (const t of [...profile.lucy, ...profile.lucyAnswers]) for (const l of t.lines) assert.doesNotMatch(l, /[~<→×_+]/);
+});
+
+test('Lucy prefers a known English voice and falls back safely', () => {
+  const v = (name: string, lang: string) => ({ name, lang, default: false });
+  assert.equal(pickVoice([v('Hans', 'de-DE'), v('David', 'en-US'), v('Microsoft Zira', 'en-US')])!.name, 'Microsoft Zira');
+  assert.equal(pickVoice([v('Hans', 'de-DE'), v('Other', 'en_GB')])!.name, 'Other');
+  assert.equal(pickVoice([]), undefined);
+});

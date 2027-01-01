@@ -1,0 +1,64 @@
+---
+import { profile as p } from '../data/profile';
+import { formatRange, thisMonth, toMonths } from '../lib/content';
+
+const now = toMonths(thisMonth());
+const from = toMonths('2014-01');
+const to = now + 3;
+const pct = (m: number) => `${(((m - from) / (to - from)) * 100).toFixed(2)}%`;
+const bar = (start: string, end: string | null) => {
+  const s = toMonths(start);
+  // End months are inclusive: Jun 2023 to Mar 2025 covers all of March.
+  const e = end ? toMonths(end) + 1 : now + 1;
+  const months = e - s;
+  const y = Math.floor(months / 12), m = months % 12;
+  return {
+    left: pct(s),
+    width: `${(((e - s) / (to - from)) * 100).toFixed(2)}%`,
+    length: [y && `${y}y`, m && `${m}m`].filter(Boolean).join(' '),
+  };
+};
+const years = [2014, 2016, 2018, 2020, 2022, 2024, 2026].map((y) => ({ y, left: pct(y * 12) }));
+const rows = p.experience.flatMap((e) => [
+  { name: e.company, start: e.start, end: e.end, child: false },
+  ...(e.spans.length > 1 ? e.spans.map((s) => ({ name: s.role, start: s.start, end: s.end, child: true })) : []),
+]);
+---
+
+<div class="trace panel" role="img" aria-label="Timeline of the three employers from 2014 to today. The same dates are listed below.">
+  <div class="axis"><span></span><div>{years.map((t) => <i style={`left:${t.left}`}>{t.y}</i>)}</div></div>
+  {rows.map((r) => {
+    const b = bar(r.start, r.end);
+    return (
+      <div class:list={['row', { child: r.child }]}>
+        <span class="who">{r.name}</span>
+        <div class="track">
+          {years.map((t) => <i style={`left:${t.left}`} />)}
+          <b style={`margin-left:${b.left};width:${b.width}`} /><em>{b.length}</em>
+        </div>
+      </div>
+    );
+  })}
+</div>
+
+<div class="jobs">
+  {p.experience.map((e) => (
+    <article>
+      <header>
+        <h3>{e.company}</h3>
+        <p>{e.descriptor}</p>
+        <ul class="roles">
+          {e.spans.map((s) => <li><strong>{s.role}</strong><span>{formatRange(s.start, s.end)}</span></li>)}
+        </ul>
+      </header>
+      <ul class="highlights">{e.highlights.map((h) => <li>{h}</li>)}</ul>
+    </article>
+  ))}
+  <article>
+    <header><h3>Education and awards</h3></header>
+    <ul class="highlights">
+      <li>{p.education.degree}, {p.education.school}, {p.education.year}. {p.education.grade}.</li>
+      {p.awards.map((a) => <li>{a.title}, {a.by} ({a.years})</li>)}
+    </ul>
+  </article>
+</div>

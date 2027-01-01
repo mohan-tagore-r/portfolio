@@ -1,0 +1,52 @@
+---
+import { profile as p } from '../data/profile';
+
+const { email } = p.links;
+const to = encodeURIComponent(email);
+const webmail = [
+  ['Gmail', `https://mail.google.com/mail/?view=cm&fs=1&to=${to}`],
+  ['Outlook', `https://outlook.office.com/mail/deeplink/compose?to=${to}`],
+];
+---
+
+<dialog id="email-dialog" class="panel" aria-labelledby="email-title">
+  <h2 id="email-title">Email Mohan</h2>
+  <p class="address">{email}</p>
+  <div class="options">
+    {webmail.map(([label, href]) => (
+      <a class="button" href={href} target="_blank" rel="noopener">Write in {label}<span class="sr"> (opens in a new tab)</span></a>
+    ))}
+    <a class="button" href={`mailto:${email}`}>Open my email app</a>
+    <button type="button" class="button" id="email-copy" data-address={email}>Copy address</button>
+  </div>
+  <button type="button" class="quiet" id="email-close">Close</button>
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('#email-dialog')!;
+  const copy = document.querySelector<HTMLButtonElement>('#email-copy')!;
+
+  // Without JavaScript these stay plain mailto: links.
+  document.querySelectorAll('[data-email]').forEach((a) =>
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      copy.textContent = 'Copy address';
+      dialog.showModal();
+    }));
+  document.querySelector('#email-close')!.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', (e) => {
+    const box = dialog.getBoundingClientRect();
+    const outside = e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom;
+    // Keyboard clicks report 0,0, so only the dialog itself counts as the backdrop.
+    if (outside && e.target === dialog) dialog.close();
+    if (e.target instanceof Element && e.target.closest('a[target]')) dialog.close();
+  });
+  copy.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(copy.dataset.address!);
+      copy.textContent = 'Copied';
+    } catch {
+      copy.textContent = 'Copy blocked. Select the address above';
+    }
+  });
+</script>

@@ -1,0 +1,97 @@
+---
+import { profile as p } from '../data/profile';
+import { designs } from '../lib/content';
+
+interface Node { id: string; label: string; sub: string; kind: 'service' | 'store' }
+const nodes: Node[] = [
+  { id: 'impact', label: 'impact-service', sub: 'Key numbers', kind: 'service' },
+  { id: 'experience', label: 'experience-service', sub: 'Career trace', kind: 'service' },
+  { id: 'case-studies', label: 'case-study-service', sub: `${p.caseStudies.length} design docs`, kind: 'service' },
+  { id: 'skills', label: 'skills-db', sub: 'Stack and tools', kind: 'store' },
+  ...(designs.length ? [{ id: 'designs', label: 'designs-cdn', sub: 'System designs', kind: 'store' } as const] : []),
+  { id: 'contact', label: 'contact-gateway', sub: 'Email, links, resume', kind: 'store' },
+];
+
+// Desktop: a row of three, then a row of three or two. Routes run through the gutters so no line crosses a box.
+const W = 184, H = 60;
+const cols = [0, 228, 456], rows = [214, 336];
+const gutters = [206, 434];
+// Two nodes in the second row sit right under the gutters.
+const cx = (i: number) => (i >= 3 && nodes.length === 5 ? gutters[i - 3]! : cols[i % 3]! + W / 2);
+const wide = nodes.map((n, i) => {
+  const x = cx(i);
+  const y = rows[i < 3 ? 0 : 1]!;
+  const gutter = gutters[i === nodes.length - 1 ? 1 : 0]!;
+  const d = i < 3 ? `M320 158V184H${x}V${y}` : `M320 158V184H${gutter}V306H${x}V${y}`;
+  return { ...n, x: x - W / 2, y, d };
+});
+
+// Mobile: a trunk on the left with one branch per node.
+const tall = nodes.map((n, i) => {
+  const y = 176 + i * 72;
+  return { ...n, x: 48, y, d: `M170 130V152H18V${y + 29}H48` };
+});
+---
+
+<div class="diagram" id="diagram">
+  <svg class="wide" viewBox="-1 -1 642 400" role="group" aria-label="Site map drawn as an architecture diagram">
+    <g aria-hidden="true">
+      <path class="wire" d="M320 44V92" />
+      {wide.map((n) => <path class="wire" d={n.d} />)}
+      {wide.map((n, i) => (
+        <circle class={`packet ${n.kind}`} r="3.5">
+          <animateMotion dur="4.8s" begin={`${-i * 0.8}s`} repeatCount="indefinite" path={n.d.replace('M320 158', 'M320 44V158')} />
+        </circle>
+      ))}
+      <rect class="box" x="250" y="0" width="140" height="44" rx="6" />
+      <text class="label" x="320" y="27">Visitor</text>
+      <rect class="box lb" x="200" y="92" width="240" height="66" rx="6" />
+      <text class="label name" x="320" y="121">{p.name}</text>
+      <text class="sub" x="320" y="142">load balancer</text>
+    </g>
+    {wide.map((n) => (
+      <a href={`#${n.id}`} class={`node ${n.kind}`}>
+        <rect class="box" x={n.x} y={n.y} width={W} height={H} rx="6" />
+        <text class="label" x={n.x + W / 2} y={n.y + 26}>{n.label}</text>{" "}
+        <text class="sub" x={n.x + W / 2} y={n.y + 45}>{n.sub}</text>
+      </a>
+    ))}
+  </svg>
+
+  <svg class="tall" viewBox={`-1 -1 342 ${166 + nodes.length * 72}`} role="group" aria-label="Site map drawn as an architecture diagram">
+    <g aria-hidden="true">
+      <path class="wire" d="M170 40V66" />
+      {tall.map((n) => <path class="wire" d={n.d} />)}
+      {tall.map((n, i) => (
+        <circle class={`packet ${n.kind}`} r="3.5">
+          <animateMotion dur="4.8s" begin={`${-i * 0.8}s`} repeatCount="indefinite" path={n.d.replace('M170 130', 'M170 40V130')} />
+        </circle>
+      ))}
+      <rect class="box" x="100" y="0" width="140" height="40" rx="6" />
+      <text class="label" x="170" y="25">Visitor</text>
+      <rect class="box lb" x="50" y="66" width="240" height="64" rx="6" />
+      <text class="label name" x="170" y="94">{p.name}</text>
+      <text class="sub" x="170" y="115">load balancer</text>
+    </g>
+    {tall.map((n) => (
+      <a href={`#${n.id}`} class={`node ${n.kind}`}>
+        <rect class="box" x={n.x} y={n.y} width="292" height="58" rx="6" />
+        <text class="label" x={n.x + 146} y={n.y + 25}>{n.label}</text>{" "}
+        <text class="sub" x={n.x + 146} y={n.y + 44}>{n.sub}</text>
+      </a>
+    ))}
+  </svg>
+
+  <button type="button" class="quiet" id="motion">Pause traffic</button>
+</div>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>('#motion')!;
+  const svgs = document.querySelectorAll<SVGSVGElement>('#diagram svg');
+  let paused = false;
+  button.addEventListener('click', () => {
+    paused = !paused;
+    svgs.forEach((s) => (paused ? s.pauseAnimations() : s.unpauseAnimations()));
+    button.textContent = paused ? 'Resume traffic' : 'Pause traffic';
+  });
+</script>

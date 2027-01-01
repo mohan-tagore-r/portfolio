@@ -1,0 +1,15 @@
+---
+import type { contactLinks } from '../lib/content';
+
+interface Props { link: (typeof contactLinks)[number] }
+const { link } = Astro.props;
+const external = link.href.startsWith('http');
+---
+
+{!link.set ? (
+  <span class="button todo">TODO {link.placeholder}</span>
+) : external ? (
+  <a class="button" href={link.href} target="_blank" rel="noopener">{link.label}<span class="sr"> (opens in a new tab)</span></a>
+) : (
+  <a class="button" href={link.href} data-email>{link.label}</a>
+)}

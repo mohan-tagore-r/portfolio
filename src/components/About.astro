@@ -1,0 +1,226 @@
+---
+import { profile as p } from '../data/profile';
+---
+
+<section id="about" aria-labelledby="h-about">
+  <div class="head"><h2 id="h-about">About me</h2><code>lucy-agent</code></div>
+  <div class="about">
+    <div class="bio">{p.about.map((t) => <p>{t}</p>)}</div>
+
+    <div class="panel lucy" id="lucy">
+      <div class="lucy-top">
+        <div class="wave" aria-hidden="true">{[10, 22, 34, 18, 28, 12].map((h, i) => <i style={`height:${h}px;animation-delay:${i * -0.17}s`} />)}</div>
+        <div>
+          <h3>Lucy</h3>
+          <p>Mohan's voice guide. Scripted, and answers only from the resume.</p>
+        </div>
+        <button type="button" class="button primary" id="lucy-play">Play intro</button>
+      </div>
+
+      <div class="suggest" role="group" aria-label="Topics Lucy can cover">
+        {p.lucy.map((t, i) => <button type="button" class="quiet" data-topic={i} aria-pressed={i === 0 ? 'true' : 'false'}>{t.topic}</button>)}
+      </div>
+
+      <div id="caption">{p.lucy[0]!.lines.map((l) => <p>{l}</p>)}</div>
+
+      <form id="ask-form">
+        <label for="q">Ask Lucy about my work</label>
+        <div>
+          <input id="q" name="q" type="search" autocomplete="off" placeholder="RabbitMQ, team size, databases…" />
+          <button class="button" type="submit">Ask</button>
+          <button class="button" type="button" id="mic" aria-describedby="mic-note" hidden>Speak</button>
+        </div>
+      </form>
+      <p class="hint" id="mic-note" hidden>Speak uses your browser's speech recognition, which may send audio to its provider. This site stores nothing.</p>
+      <p class="hint" id="mic-status" role="status"></p>
+      <p class="hint" id="lucy-hint" hidden>Your browser has no built-in voice, so Lucy answers in text.</p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { ask, findSetAnswer, type Fact, type SetAnswer } from '../lib/ask';
+  import { pickVoice, speakable } from '../lib/voice';
+
+  // Not in TypeScript's DOM types yet, so only the parts used here are declared.
+  interface Recognition extends EventTarget {
+    lang: string;
+    interimResults: boolean;
+    start(): void;
+    stop(): void;
+    abort(): void;
+    onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+    onerror: ((e: { error: string }) => void) | null;
+    onend: (() => void) | null;
+  }
+  type RecognitionClass = new () => Recognition;
+
+  interface Line { text: string; source?: string; href?: string }
+
+  const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
+  const facts: Fact[] = JSON.parse($('#facts').textContent!);
+  const setAnswers: SetAnswer[] = JSON.parse($('#lucy-answers').textContent!);
+  const scripts: { topic: string; lines: string[] }[] = JSON.parse($('#lucy-scripts').textContent!);
+  const panel = $('#lucy'), play = $<HTMLButtonElement>('#lucy-play'), caption = $('#caption'), input = $<HTMLInputElement>('#q');
+  const topics = document.querySelectorAll<HTMLButtonElement>('[data-topic]');
+  const synth = 'speechSynthesis' in window ? window.speechSynthesis : undefined;
+
+  let lines: Line[] = scripts[0]!.lines.map((text) => ({ text }));
+  let idleLabel = 'Play intro';
+  // Each run gets a number, so late events from a cancelled run are ignored.
+  let run = 0;
+
+  const setSpeaking = (on: boolean) => {
+    panel.classList.toggle('speaking', on);
+    play.textContent = on ? 'Stop' : idleLabel;
+    if (!on) caption.querySelectorAll('.now').forEach((e) => e.classList.remove('now'));
+  };
+
+  const stop = () => { run++; synth?.cancel(); setSpeaking(false); };
+
+  // Captions are announced only without a voice, so screen readers do not talk over Lucy.
+  const noVoice = () => { stop(); caption.setAttribute('aria-live', 'polite'); $('#lucy-hint').hidden = false; play.hidden = true; };
+
+  const speak = () => {
+    stop();
+    if (!synth) return;
+    const id = run;
+    const voice = pickVoice(synth.getVoices());
+    const rows = [...caption.children];
+    setSpeaking(true);
+    // One utterance per line: Chrome cuts off long ones, and captions stay in step.
+    const next = (i: number) => {
+      if (id !== run) return;
+      if (i >= lines.length) return setSpeaking(false);
+      const u = new SpeechSynthesisUtterance(speakable(lines[i]!.text));
+      if (voice) u.voice = voice;
+      u.lang = voice?.lang ?? 'en-US';
+      // Some phones refuse speech that does not directly follow a tap. Then the text stays up with Play again.
+      const blocked = setTimeout(() => { if (id === run) stop(); }, 4000);
+      u.onstart = () => {
+        clearTimeout(blocked);
+        if (id === run) rows.forEach((r, n) => r.classList.toggle('now', n === i));
+      };
+      u.onend = () => { clearTimeout(blocked); next(i + 1); };
+      u.onerror = (e) => {
+        clearTimeout(blocked);
+        if (id === run) e.error === 'not-allowed' ? stop() : noVoice();
+      };
+      synth.speak(u);
+    };
+    next(0);
+  };
+
+  const show = (next: Line[], label: string) => {
+    stop();
+    lines = next;
+    idleLabel = label;
+    play.textContent = label;
+    caption.replaceChildren(...next.map((l) => {
+      const p = document.createElement('p');
+      p.append(l.text);
+      if (l.href) {
+        const a = document.createElement('a');
+        a.href = l.href;
+        a.textContent = l.source!;
+        p.append(' ', a);
+      }
+      return p;
+    }));
+  };
+  const press = (on?: Element) => topics.forEach((t) => t.setAttribute('aria-pressed', String(t === on)));
+
+  if (!synth) noVoice();
+  synth?.getVoices(); // Starts loading the voice list in Chrome.
+
+  play.addEventListener('click', () => {
+    cancelMic();
+    if (panel.classList.contains('speaking')) stop();
+    else speak();
+  });
+  topics.forEach((t) => t.addEventListener('click', () => {
+    cancelMic();
+    const s = scripts[Number(t.dataset.topic)]!;
+    press(t);
+    show(s.lines.map((text) => ({ text })), 'Play again');
+    speak();
+  }));
+  const answer = () => {
+    if (!input.value.trim()) return input.focus();
+    press();
+    const set = findSetAnswer(input.value, setAnswers);
+    if (set) {
+      const last = set.lines.length - 1;
+      show(set.lines.map((text, i) => (i === last ? { text, source: set.href === '#contact' ? 'Contact' : 'See more', href: set.href } : { text })), 'Play again');
+      return speak();
+    }
+    const hits = ask(input.value, facts);
+    show(
+      hits.length
+        ? hits.map((h) => ({ text: h.text, source: h.source, href: h.href }))
+        : [{ text: "The resume doesn't mention that. Try a technology, a company, or a topic such as latency." }],
+      'Play again',
+    );
+    speak();
+  };
+  $('#ask-form').addEventListener('submit', (e) => { e.preventDefault(); cancelMic(); answer(); });
+  document.querySelectorAll('[data-lucy-intro]').forEach((a) => a.addEventListener('click', () => topics[0]!.click()));
+  addEventListener('pagehide', () => { cancelMic(); stop(); });
+
+  const w = window as unknown as Record<string, RecognitionClass | undefined>;
+  const Recognizer = w.SpeechRecognition ?? w.webkitSpeechRecognition;
+  const mic = $<HTMLButtonElement>('#mic'), status = $('#mic-status');
+  let listening: Recognition | undefined;
+
+  const MIC_ERRORS: Record<string, string> = {
+    'not-allowed': 'Microphone access is blocked. Allow it in your browser, or type your question.',
+    'service-not-allowed': 'Speech recognition is turned off in this browser. Type your question instead.',
+    'audio-capture': 'No microphone found. Type your question instead.',
+    'no-speech': "I didn't hear anything. Press Speak to try again.",
+    network: "The browser's speech service can't be reached. Type your question instead.",
+  };
+  const micIdle = (message = '') => {
+    listening = undefined;
+    mic.textContent = 'Speak';
+    panel.classList.remove('listening');
+    status.textContent = message;
+  };
+  // A function declaration, because the handlers above call it.
+  function cancelMic() {
+    const r = listening;
+    if (!r) return;
+    micIdle();
+    r.abort();
+  }
+
+  if (Recognizer) {
+    mic.hidden = $('#mic-note').hidden = false;
+    mic.addEventListener('click', () => {
+      // A second press means "done talking": the browser then sends the final result.
+      if (listening) return listening.stop();
+      stop(); // Otherwise the microphone would pick up Lucy.
+      const r = new Recognizer();
+      let heard = '', error = '';
+      r.lang = /^en\b/i.test(navigator.language) ? navigator.language : 'en-US';
+      r.interimResults = true;
+      r.onresult = (e) => {
+        if (r !== listening) return;
+        heard = Array.from(e.results, (x) => x[0]!.transcript).join(' ').trim();
+        input.value = heard;
+      };
+      r.onerror = (e) => { error = e.error; };
+      r.onend = () => {
+        if (r !== listening) return;
+        if (error || !heard) return micIdle(MIC_ERRORS[error || 'no-speech'] ?? 'That did not work. Type your question instead.');
+        micIdle();
+        answer();
+      };
+      listening = r;
+      input.value = '';
+      mic.textContent = 'Done';
+      panel.classList.add('listening');
+      status.textContent = 'Listening. Ask about a skill, a role or a project.';
+      try { r.start(); } catch { micIdle('The microphone could not start. Type your question instead.'); }
+    });
+  }
+</script>

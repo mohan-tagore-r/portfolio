@@ -1,0 +1,195 @@
+---
+import '../styles/global.css';
+import monoFont from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url';
+import sansFont from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
+import About from '../components/About.astro';
+import ContactLink from '../components/ContactLink.astro';
+import Diagram from '../components/Diagram.astro';
+import EmailDialog from '../components/EmailDialog.astro';
+import Trace from '../components/Trace.astro';
+import { profile as p } from '../data/profile';
+import { caseStudyParts, contactLinks, designs, isSet, openTodos } from '../lib/content';
+import { facts } from '../lib/facts';
+import { personJsonLd } from '../lib/text';
+
+const site = Astro.site!.href;
+const title = `${p.name} | ${p.title}`;
+const og = new URL('/og.png', site).href;
+// Unfilled links show as dashed placeholders in dev and are left out of production builds.
+const links = contactLinks.filter((l) => l.set || import.meta.env.DEV);
+
+const todos = openTodos();
+if (import.meta.env.PROD && todos.length) {
+  console.warn(`\nOpen TODOs in src/data/profile.ts:\n${todos.map((t) => `  - ${t}`).join('\n')}\n`);
+}
+const json = (v: unknown) => JSON.stringify(v).replace(/</g, '\\u003c');
+const nav = [['About', 'about'], ['Impact', 'impact'], ['Experience', 'experience'], ['Case studies', 'case-studies'], ['Skills', 'skills'], ['Contact', 'contact']];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={p.summary} />
+    <link rel="canonical" href={site} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="Summary for LLMs" />
+    <link rel="alternate" type="application/json" href="/resume.json" title="JSON Resume" />
+    <link rel="preload" href={sansFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={monoFont} as="font" type="font/woff2" crossorigin />
+    <meta name="theme-color" content="#0e1318" />
+    <meta property="og:type" content="profile" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={p.pitch} />
+    <meta property="og:url" content={site} />
+    <meta property="og:image" content={og} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`Architecture diagram with ${p.name}, ${p.title}, as the load balancer`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline type="application/ld+json" set:html={json(personJsonLd(site))} />
+    <script is:inline>
+      // Runs before first paint so the theme never flashes.
+      (() => {
+        let t;
+        try { t = localStorage.getItem('theme'); } catch {}
+        document.documentElement.dataset.theme = t || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+      })();
+    </script>
+  </head>
+  <body id="top">
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="bar">
+      <p class="status"><span aria-hidden="true">●</span> {p.status}</p>
+      <nav aria-label="Sections">{nav.map(([label, id]) => <a href={`#${id}`}>{label}</a>)}</nav>
+      <button type="button" class="quiet" id="theme">Light mode</button>
+    </header>
+
+    <main id="main">
+      <section class="hero" aria-labelledby="name">
+        <div>
+          <h1 id="name">{p.name}</h1>
+          <p class="title">{p.title}</p>
+          <p class="pitch">{p.pitch}</p>
+          <p class="proof">12 years building backend systems in Java and Spring Boot. Took an agri-tech platform from zero to <strong>400K+ registered farmers</strong>.</p>
+          <div class="actions">
+            <a class="button primary" href={p.links.resume} download>Download resume</a>
+            {links.filter((l) => l.label !== 'GitHub').map((l) => <ContactLink link={l} />)}
+            <a class="button" href="#about" data-lucy-intro>Hear Lucy introduce me</a>
+          </div>
+        </div>
+        <Diagram />
+      </section>
+
+      <About />
+
+      <section id="impact" aria-labelledby="h-impact">
+        <div class="head"><h2 id="h-impact">Impact</h2><code>impact-service</code></div>
+        <ul class="tiles">
+          {p.impact.map((t) => (
+            <li class="panel">
+              <p class="metric">{t.label}</p>
+              <p class="value">{t.value}</p>
+              {t.series && (
+                <div class="ba" aria-hidden="true">
+                  <span style={`width:${(t.series[0] / t.series[0]) * 100}%`} />
+                  <span style={`width:${(t.series[1] / t.series[0]) * 100}%`} />
+                </div>
+              )}
+              <p class="note">{t.note}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section id="experience" aria-labelledby="h-experience">
+        <div class="head"><h2 id="h-experience">Experience</h2><code>experience-service</code></div>
+        <Trace />
+      </section>
+
+      <section id="case-studies" aria-labelledby="h-cases">
+        <div class="head"><h2 id="h-cases">Case studies</h2><code>case-study-service</code></div>
+        <div class="docs">
+          {p.caseStudies.map((c) => (
+            <details class="panel" id={c.id}>
+              <summary>
+                <h3>{c.title}</h3>
+                <span class:list={['badge', c.status.toLowerCase()]}>{c.status}</span>
+                <p>{c.summary}</p>
+              </summary>
+              <dl>{caseStudyParts.map(([label, key]) => <div><dt>{label}</dt><dd>{c[key]}</dd></div>)}</dl>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      <section id="skills" aria-labelledby="h-skills">
+        <div class="head"><h2 id="h-skills">Skills</h2><code>skills-db</code></div>
+        <div class="tables">
+          {p.skills.map((s) => (
+            <div class="table panel">
+              <h3>{s.table}</h3>
+              <ul>{s.rows.map((r) => <li>{r}</li>)}</ul>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {designs.length > 0 && (
+        <section id="designs" aria-labelledby="h-designs">
+          <div class="head"><h2 id="h-designs">Designs</h2><code>designs-cdn</code></div>
+          <ul class="designs">
+            {designs.map((d) => (
+              <li class="panel">
+                <h3><a href={d.url} target="_blank" rel="noopener">{d.title}<span class="sr"> (opens in a new tab)</span></a></h3>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section id="contact" aria-labelledby="h-contact">
+        <div class="head"><h2 id="h-contact">Contact</h2><code>contact-gateway</code></div>
+        <p class="pitch">I'm open to {p.targetRoles.slice(0, -1).join(', ')} and {p.targetRoles.at(-1)} roles.</p>
+        {isSet(p.links.email) && <p class="address">{p.links.email}</p>}
+        <div class="actions">
+          {links.map((l) => <ContactLink link={l} />)}
+          <a class="button primary" href={p.links.resume} download>Download resume</a>
+        </div>
+      </section>
+    </main>
+
+    {isSet(p.links.email) && <EmailDialog />}
+
+    <footer>
+      <p>{p.name}, {p.location}</p>
+      <p>Machine-readable: <a href="/llms.txt" target="_blank">llms.txt</a>, <a href="/resume.json" target="_blank">resume.json</a>, or <code>curl</code> this site.</p>
+    </footer>
+
+    <script is:inline type="application/json" id="facts" set:html={json(facts)} />
+    <script is:inline type="application/json" id="lucy-scripts" set:html={json(p.lucy)} />
+    <script is:inline type="application/json" id="lucy-answers" set:html={json(p.lucyAnswers)} />
+    <script>
+      const root = document.documentElement;
+      const theme = document.querySelector<HTMLButtonElement>('#theme')!;
+      const label = () => (theme.textContent = root.dataset.theme === 'light' ? 'Dark mode' : 'Light mode');
+      label();
+      theme.addEventListener('click', () => {
+        root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+        try { localStorage.setItem('theme', root.dataset.theme); } catch {}
+        label();
+      });
+
+      // Links from search results can point at a collapsed case study.
+      const openTarget = () => {
+        const el = location.hash && document.getElementById(location.hash.slice(1));
+        if (el instanceof HTMLDetailsElement) el.open = true;
+      };
+      addEventListener('hashchange', openTarget);
+      openTarget();
+
+    </script>
+  </body>
+</html>

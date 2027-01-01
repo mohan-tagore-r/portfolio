@@ -1,0 +1,715 @@
+{
+  "version": "1.1",
+  "voice": {
+    "intro": "Hi, I'm Lucy, Mohan's voice guide. I'm scripted and answer only from his resume, so ask me about his architecture work, production experience or leadership.",
+    "self": {
+      "keywords": [
+        "who are you",
+        "are you a bot",
+        "are you ai",
+        "what are you",
+        "lucy"
+      ],
+      "answer": "I'm Lucy, Mohan's voice guide. I'm scripted and answer only from his resume and playbook."
+    },
+    "person": "third",
+    "pronounsMeanMohan": [
+      "you",
+      "your",
+      "he",
+      "his",
+      "him",
+      "mohan"
+    ]
+  },
+  "entries": [
+    {
+      "id": "L1",
+      "title": "Who is Mohan?",
+      "keywords": [
+        "who",
+        "about",
+        "introduce",
+        "profile",
+        "summary",
+        "background"
+      ],
+      "questionVariants": [
+        "Who is Mohan?",
+        "Tell me about yourself",
+        "Who are you working for?",
+        "Introduce Mohan"
+      ],
+      "shortAnswer": "Mohan Tagore R is a Lead Backend & Platform Engineer in Bengaluru with 12 years of experience in Java and Spring Boot. He builds backend platforms from zero, keeps them fast and reliable in production, and leads the teams behind them.",
+      "detail": "He has worked across healthcare (Accenture), insurance (Go Digit) and agri-tech e-commerce. He is open to Staff Engineer, Tech Lead and hands-on Engineering Lead roles.",
+      "sectionLink": "#about"
+    },
+    {
+      "id": "L2",
+      "title": "What has Mohan built?",
+      "keywords": [
+        "built",
+        "platform",
+        "achievement",
+        "achievements",
+        "impact",
+        "400k",
+        "scale",
+        "users"
+      ],
+      "questionVariants": [
+        "What has Mohan built?",
+        "What have you built?",
+        "What's his biggest achievement?",
+        "How big is the platform?"
+      ],
+      "shortAnswer": "As founding engineering lead, Mohan took an agri-tech e-commerce platform from zero to 400K+ registered users across 4 Indian states, with 60K+ monthly users and p95 API latency under 300 ms.",
+      "detail": "He owned architecture, delivery, production reliability and the engineering team end to end.",
+      "sectionLink": "#impact"
+    },
+    {
+      "id": "L3",
+      "title": "Why did Mohan choose a modular monolith?",
+      "keywords": [
+        "monolith",
+        "modular monolith",
+        "microservices",
+        "architecture",
+        "architecture decision",
+        "design"
+      ],
+      "questionVariants": [
+        "Why a monolith?",
+        "Why not microservices?",
+        "How is your architecture designed?",
+        "Tell me about his architecture"
+      ],
+      "shortAnswer": "A deliberate trade-off: one deployable with clear modules let a lean team ship fast, while bursty work like events and notifications ran as separate services so campaigns couldn't slow checkout.",
+      "detail": "He also designed a 10x target architecture with a phased migration path, so the platform can grow without a rewrite.",
+      "sectionLink": "#case-studies"
+    },
+    {
+      "id": "L4",
+      "title": "How does Mohan handle traffic bursts?",
+      "keywords": [
+        "burst",
+        "bursts",
+        "spike",
+        "spikes",
+        "async",
+        "202",
+        "event ingestion",
+        "events service",
+        "traffic"
+      ],
+      "questionVariants": [
+        "How do you handle traffic spikes?",
+        "How does he handle bursts?",
+        "What is the event ingestion service?"
+      ],
+      "shortAnswer": "Accept fast, process steadily. The event ingestion service acknowledges requests immediately (HTTP 202) and processes the work asynchronously, so bursts become a backlog instead of an outage.",
+      "detail": "",
+      "sectionLink": "#case-studies"
+    },
+    {
+      "id": "L5",
+      "title": "Messaging and queues",
+      "keywords": [
+        "rabbitmq",
+        "rabbit",
+        "queue",
+        "queues",
+        "messaging",
+        "event-driven",
+        "event driven",
+        "dlq",
+        "dead letter",
+        "retry",
+        "retries",
+        "sqs"
+      ],
+      "questionVariants": [
+        "Does he know RabbitMQ?",
+        "How do you use queues?",
+        "Tell me about messaging"
+      ],
+      "shortAnswer": "Mohan architected an event-driven notification pipeline on RabbitMQ, with paced sends, asynchronous retries and dead-letter monitoring, built to absorb campaign bursts.",
+      "detail": "Non-blocking retries made order-event pushes about 67% faster at p95, and every dead-letter queue is visible and alertable in Grafana.",
+      "sectionLink": "#case-studies"
+    },
+    {
+      "id": "L6",
+      "title": "How does Mohan monitor his services?",
+      "keywords": [
+        "prometheus",
+        "grafana",
+        "monitoring",
+        "monitor",
+        "observability",
+        "metrics",
+        "micrometer",
+        "alerts",
+        "alerting",
+        "dashboards",
+        "dashboard"
+      ],
+      "questionVariants": [
+        "How do you monitor your services?",
+        "Does he know Prometheus?",
+        "What observability does he use?",
+        "prometheus"
+      ],
+      "shortAnswer": "Mohan introduced Prometheus and Grafana on his platform, with Micrometer on every Spring Boot service: dashboards for traffic, errors, p95 and p99 latency, JVM and connection-pool health. He chose a self-hosted open-source stack for cost, with no per-host licence fees.",
+      "detail": "Telemetry-driven tuning of the notification service cut live threads at campaign peak by about 79% and made order-event pushes about 67% faster at p95. Next at 10x: SLO-based alerting, distributed tracing and long-term metric storage.",
+      "sectionLink": "#skills"
+    },
+    {
+      "id": "L7",
+      "title": "Java 21 and virtual threads",
+      "keywords": [
+        "java 21",
+        "java21",
+        "virtual threads",
+        "virtual thread",
+        "loom",
+        "threads",
+        "concurrency",
+        "performance"
+      ],
+      "questionVariants": [
+        "Have you used Java 21?",
+        "Does he know virtual threads?",
+        "Tell me about concurrency"
+      ],
+      "shortAnswer": "Mohan moved a service to Java 21 and ran its push fan-out on virtual threads, cutting live threads at campaign peak by about 79%, with the same throughput.",
+      "detail": "",
+      "sectionLink": "#skills"
+    },
+    {
+      "id": "L8",
+      "title": "Production incidents",
+      "keywords": [
+        "incident",
+        "incidents",
+        "outage",
+        "rca",
+        "root cause",
+        "post-mortem",
+        "postmortem",
+        "production",
+        "on-call",
+        "debugging",
+        "latency"
+      ],
+      "questionVariants": [
+        "How do you handle incidents?",
+        "Tell me about a production issue",
+        "Does he do RCA?"
+      ],
+      "shortAnswer": "Mohan leads production incident response end to end: triage, mitigation, root-cause analysis and post-mortems, using telemetry to find the cause rather than guessing.",
+      "detail": "",
+      "sectionLink": "#experience"
+    },
+    {
+      "id": "L9",
+      "title": "Go Digit (insurance)",
+      "keywords": [
+        "go digit",
+        "godigit",
+        "digit",
+        "insurance",
+        "endorsement",
+        "policy"
+      ],
+      "questionVariants": [
+        "What did he do at Go Digit?",
+        "Tell me about your insurance work"
+      ],
+      "shortAnswer": "At Go Digit, Mohan rebuilt the policy endorsement module, cutting transaction failures and bugs from about 30% to about 1% with daily deployments, and was promoted to lead it.",
+      "detail": "He stabilised a critical vehicle pre-inspection platform using Drools and Camunda BPMN, built a reusable in-memory caching library for policy lookups, built video-streaming APIs for remote underwriting, and owned 5 microservices in a 200+ service ecosystem using distributed tracing.",
+      "sectionLink": "#experience"
+    },
+    {
+      "id": "L10",
+      "title": "Accenture (healthcare)",
+      "keywords": [
+        "accenture",
+        "healthcare",
+        "soap",
+        "rest",
+        "migration",
+        "hipaa",
+        "apache cxf",
+        "cxf"
+      ],
+      "questionVariants": [
+        "What did he do at Accenture?",
+        "Tell me about the SOAP to REST migration"
+      ],
+      "shortAnswer": "At Accenture, Mohan led the technical execution of migrating 100+ SOAP services to REST with Apache CXF and Java, with a zero-downtime cutover.",
+      "detail": "He also moved business logic off legacy database, middleware and rules-engine systems, and resolved production issues in HIPAA-compliant distributed systems.",
+      "sectionLink": "#experience"
+    },
+    {
+      "id": "L11",
+      "title": "Leadership",
+      "keywords": [
+        "lead",
+        "leader",
+        "leadership",
+        "team",
+        "team size",
+        "manager",
+        "management",
+        "hiring",
+        "mentoring",
+        "people"
+      ],
+      "questionVariants": [
+        "Has he led teams?",
+        "How big is your team?",
+        "Tell me about his leadership"
+      ],
+      "shortAnswer": "Mohan built and led a team of up to 10 across backend, React Native and web, hiring every engineer himself, and earlier grew to lead 20 engineers in insurance.",
+      "detail": "He owns hiring, sprint planning, estimation, code reviews and engineering standards, and mentors engineers from freshers to senior level.",
+      "sectionLink": "#experience"
+    },
+    {
+      "id": "L12",
+      "title": "AI and tooling",
+      "keywords": [
+        "ai",
+        "llm",
+        "mcp",
+        "claude",
+        "gemini",
+        "tools",
+        "automation",
+        "genai"
+      ],
+      "questionVariants": [
+        "Does he work with AI?",
+        "What AI tools have you built?"
+      ],
+      "shortAnswer": "Mohan builds AI-powered internal tools: read-only, OAuth-secured MCP connectors that put live business data in front of teams, and a marketing analytics tool (beta).",
+      "detail": "",
+      "sectionLink": "#experience"
+    },
+    {
+      "id": "L13",
+      "title": "Tech stack",
+      "keywords": [
+        "skills",
+        "stack",
+        "tech stack",
+        "java",
+        "spring",
+        "spring boot",
+        "hibernate",
+        "jpa",
+        "postgres",
+        "postgresql",
+        "mysql",
+        "mongodb",
+        "redis",
+        "elasticsearch",
+        "aws",
+        "docker",
+        "nginx"
+      ],
+      "questionVariants": [
+        "What's his tech stack?",
+        "What technologies do you know?",
+        "Does he know Spring Boot?"
+      ],
+      "shortAnswer": "Java (8 to 21), Spring Boot, Hibernate/JPA, PostgreSQL, MySQL, MongoDB, Redis, Elasticsearch, RabbitMQ, AWS (EC2, RDS), Docker and Nginx, with Prometheus and Grafana for observability. He has working knowledge of React Native and React.",
+      "detail": "",
+      "sectionLink": "#skills"
+    },
+    {
+      "id": "L14",
+      "title": "What role is Mohan looking for?",
+      "keywords": [
+        "role",
+        "looking for",
+        "open to",
+        "hire",
+        "hiring him",
+        "job",
+        "available",
+        "opportunity"
+      ],
+      "questionVariants": [
+        "What role are you looking for?",
+        "Is he open to work?",
+        "What kind of job does he want?"
+      ],
+      "shortAnswer": "Staff Engineer, Tech Lead or hands-on Engineering Lead roles, where architecture, reliability and engineering depth are valued. You can reach him through the contact section.",
+      "detail": "",
+      "sectionLink": "#contact"
+    },
+    {
+      "id": "L15",
+      "title": "Engineering philosophy",
+      "keywords": [
+        "philosophy",
+        "approach",
+        "principles",
+        "how he works",
+        "values",
+        "mindset"
+      ],
+      "questionVariants": [
+        "What's your engineering philosophy?",
+        "How does he approach problems?"
+      ],
+      "shortAnswer": "Choose the simplest architecture that fits today, know exactly where it breaks, and have the plan ready before it does. Measure before optimising, alert on what users feel, and make retries safe.",
+      "detail": "",
+      "sectionLink": "#about"
+    },
+    {
+      "id": "L16",
+      "title": "Search",
+      "keywords": [
+        "search",
+        "elasticsearch",
+        "elastic",
+        "catalogue search",
+        "full-text",
+        "full text"
+      ],
+      "questionVariants": [
+        "How does search work?",
+        "Does he know Elasticsearch?"
+      ],
+      "shortAnswer": "Mohan's platform runs product search as a separate, containerised service on Elasticsearch, so users get fast, relevant results without loading the main database.",
+      "detail": "",
+      "sectionLink": "#skills"
+    },
+    {
+      "id": "L17",
+      "title": "Redis and caching",
+      "keywords": [
+        "redis",
+        "cache",
+        "caching",
+        "in-memory",
+        "dedup",
+        "deduplication"
+      ],
+      "questionVariants": [
+        "Does he use Redis?",
+        "How do you cache?"
+      ],
+      "shortAnswer": "Mohan uses Redis for fast shared state, including de-duplicating notification sends so a device doesn't get the same push twice. At Go Digit he built a reusable in-memory caching library to speed up policy lookups.",
+      "detail": "",
+      "sectionLink": "#skills"
+    },
+    {
+      "id": "L18",
+      "title": "Resilience and reliability",
+      "keywords": [
+        "resilience",
+        "reliability",
+        "timeout",
+        "timeouts",
+        "retries",
+        "rate limit",
+        "rate limiting",
+        "pacing",
+        "backpressure",
+        "graceful shutdown",
+        "fault tolerance"
+      ],
+      "questionVariants": [
+        "How do you make systems reliable?",
+        "How does he handle failures?"
+      ],
+      "shortAnswer": "Mohan designs for failure: timeouts on every outbound call, asynchronous retries with dead-letter queues, paced sends so downstream systems aren't flooded, and graceful shutdown so deployments don't drop work.",
+      "detail": "",
+      "sectionLink": "#case-studies"
+    },
+    {
+      "id": "L19",
+      "title": "Kafka",
+      "keywords": [
+        "kafka",
+        "event streaming",
+        "streaming platform",
+        "kinesis"
+      ],
+      "questionVariants": [
+        "Does he know Kafka?",
+        "Have you used Kafka?"
+      ],
+      "shortAnswer": "Mohan's production messaging experience is with RabbitMQ: event-driven pipelines, retries, dead-letter queues and paced consumers. He knows where Kafka fits better, such as high-throughput streams, replay and ordered partitions, and would choose it for those cases.",
+      "detail": "",
+      "sectionLink": "#skills"
+    },
+    {
+      "id": "L20",
+      "title": "Databases",
+      "keywords": [
+        "database",
+        "databases",
+        "db",
+        "postgres",
+        "postgresql",
+        "mysql",
+        "mongodb",
+        "sql",
+        "rds",
+        "hikari",
+        "connection pool"
+      ],
+      "questionVariants": [
+        "What databases does he use?",
+        "Do you know PostgreSQL?"
+      ],
+      "shortAnswer": "Mohan works mainly with PostgreSQL on AWS, plus MySQL and MongoDB. He monitors connection-pool health and query latency in Grafana and tunes pools and queries based on what the metrics show.",
+      "detail": "",
+      "sectionLink": "#skills"
+    },
+    {
+      "id": "L21",
+      "title": "AWS and DevOps",
+      "keywords": [
+        "aws",
+        "ec2",
+        "rds",
+        "vpc",
+        "devops",
+        "docker",
+        "nginx",
+        "deployment",
+        "deployments",
+        "infrastructure",
+        "cloud"
+      ],
+      "questionVariants": [
+        "Does he know AWS?",
+        "What's your DevOps experience?"
+      ],
+      "shortAnswer": "Mohan leads the platform's cloud infrastructure on AWS (EC2, RDS, VPC networking), directing his team on Docker-based deployments, Nginx and production operations, with releases handled alongside the engineering work.",
+      "detail": "",
+      "sectionLink": "#skills"
+    },
+    {
+      "id": "L22",
+      "title": "Microservices and distributed tracing",
+      "keywords": [
+        "microservices",
+        "microservice",
+        "tracing",
+        "distributed tracing",
+        "dynatrace",
+        "200 services"
+      ],
+      "questionVariants": [
+        "Has he worked with microservices?",
+        "Does he know distributed tracing?"
+      ],
+      "shortAnswer": "At Go Digit, Mohan owned 5 microservices in an ecosystem of 200+ services, using distributed tracing (Dynatrace) to find and fix failures quickly across service boundaries.",
+      "detail": "",
+      "sectionLink": "#experience"
+    },
+    {
+      "id": "L23",
+      "title": "Rules engines and workflows",
+      "keywords": [
+        "drools",
+        "camunda",
+        "bpmn",
+        "workflow",
+        "workflows",
+        "rules engine"
+      ],
+      "questionVariants": [
+        "Has he used Drools?",
+        "Does he know Camunda?"
+      ],
+      "shortAnswer": "Mohan stabilised a critical vehicle pre-inspection platform to near bug-free using Drools for business rules and Camunda BPMN for workflows.",
+      "detail": "",
+      "sectionLink": "#experience"
+    },
+    {
+      "id": "L24",
+      "title": "Video streaming",
+      "keywords": [
+        "video",
+        "streaming",
+        "video streaming",
+        "inspection video",
+        "underwriting"
+      ],
+      "questionVariants": [
+        "Has he built video streaming?"
+      ],
+      "shortAnswer": "At Go Digit, Mohan built APIs to stream vehicle inspection videos so underwriters could review them remotely.",
+      "detail": "",
+      "sectionLink": "#experience"
+    },
+    {
+      "id": "L25",
+      "title": "Mobile and web",
+      "keywords": [
+        "react native",
+        "mobile",
+        "android",
+        "app",
+        "react",
+        "frontend",
+        "front end",
+        "web",
+        "play store"
+      ],
+      "questionVariants": [
+        "Does he do frontend?",
+        "Does he know React Native?"
+      ],
+      "shortAnswer": "Mohan is backend-first, with working knowledge of React Native and React. He leads delivery of the Android app and website alongside frontend engineers, including releases.",
+      "detail": "",
+      "sectionLink": "#skills"
+    },
+    {
+      "id": "L26",
+      "title": "Hiring",
+      "keywords": [
+        "hiring",
+        "hire",
+        "interview",
+        "interviews",
+        "recruit",
+        "recruiting",
+        "screening",
+        "team building"
+      ],
+      "questionVariants": [
+        "How does he hire?",
+        "How do you build a team?"
+      ],
+      "shortAnswer": "Mohan hired every engineer on his current team himself, running the process end to end: sourcing, screening, interviews and onboarding. He hires for end-to-end ownership, with each engineer taking work from coding to deployment.",
+      "detail": "",
+      "sectionLink": "#experience"
+    },
+    {
+      "id": "L27",
+      "title": "Mentoring",
+      "keywords": [
+        "mentoring",
+        "mentor",
+        "coaching",
+        "grow engineers",
+        "juniors",
+        "freshers"
+      ],
+      "questionVariants": [
+        "Does he mentor engineers?",
+        "How do you grow juniors?"
+      ],
+      "shortAnswer": "Mohan mentors engineers from freshers to senior level through code reviews, design discussions and ownership of real production work. At Go Digit he also set up a tech ops team from scratch.",
+      "detail": "",
+      "sectionLink": "#experience"
+    },
+    {
+      "id": "L28",
+      "title": "Planning and estimation",
+      "keywords": [
+        "agile",
+        "sprint",
+        "sprints",
+        "planning",
+        "estimation",
+        "estimates",
+        "deadlines",
+        "roadmap",
+        "scrum"
+      ],
+      "questionVariants": [
+        "How does he plan work?",
+        "How do you estimate?"
+      ],
+      "shortAnswer": "Mohan runs sprint planning and effort estimation for his team, and works with product, marketing, operations and finance to turn the roadmap into deliverable scope.",
+      "detail": "",
+      "sectionLink": "#experience"
+    },
+    {
+      "id": "L29",
+      "title": "Data and marketing tech",
+      "keywords": [
+        "data",
+        "analytics",
+        "analysis",
+        "funnel",
+        "ads",
+        "ad platforms",
+        "attribution",
+        "marketing",
+        "ad insights",
+        "agents"
+      ],
+      "questionVariants": [
+        "Does he do data analysis?",
+        "Has he worked on marketing tech?"
+      ],
+      "shortAnswer": "Beyond backend work, Mohan does product data analysis (funnels, orders) and integrated external ad platforms. His team runs a live ad-insights tool, improved continuously, and Mohan helped build its data ingestion pipeline.",
+      "detail": "",
+      "sectionLink": "#experience"
+    },
+    {
+      "id": "L30",
+      "title": "Education and awards",
+      "keywords": [
+        "education",
+        "degree",
+        "college",
+        "university",
+        "awards",
+        "award",
+        "recognition"
+      ],
+      "questionVariants": [
+        "Where did he study?",
+        "What awards has he won?"
+      ],
+      "shortAnswer": "B.E. in Electronics and Communication Engineering from PSG College of Technology, Coimbatore (2014). Recognised with Wall of Awesomeness (Go Digit, 2023), Tech Titan three times (Go Digit, 2021 to 2022) and Face of the Month twice (Accenture, 2018 and 2019).",
+      "detail": "",
+      "sectionLink": "#about"
+    }
+  ],
+  "fallback": {
+    "triggers": [
+      "salary",
+      "ctc",
+      "compensation",
+      "pay",
+      "package",
+      "notice",
+      "notice period",
+      "leaving",
+      "why leave",
+      "resign",
+      "personal",
+      "family",
+      "married",
+      "age",
+      "manager",
+      "boss"
+    ],
+    "answer": "That's best discussed with Mohan directly. You can email him from the contact section. Meanwhile, ask me about his architecture work, production experience or leadership."
+  },
+  "synonyms": {
+    "k8s": "kubernetes",
+    "mq": "rabbitmq",
+    "rabbit": "rabbitmq",
+    "pg": "postgresql",
+    "postgres": "postgresql",
+    "es": "elasticsearch",
+    "elastic": "elasticsearch",
+    "obs": "observability",
+    "monitoring": "observability",
+    "vt": "virtual threads",
+    "loom": "virtual threads",
+    "sb": "spring boot"
+  }
+}

@@ -9,7 +9,6 @@ import EmailDialog from '../components/EmailDialog.astro';
 import Trace from '../components/Trace.astro';
 import { profile as p } from '../data/profile';
 import { caseStudyParts, contactLinks, designs, isSet, openTodos } from '../lib/content';
-import { facts } from '../lib/facts';
 import { personJsonLd } from '../lib/text';
 
 const site = Astro.site!.href;
@@ -169,9 +168,6 @@ const nav = [['About', 'about'], ['Impact', 'impact'], ['Experience', 'experienc
       <p>Machine-readable: <a href="/llms.txt" target="_blank">llms.txt</a>, <a href="/resume.json" target="_blank">resume.json</a>, or <code>curl</code> this site.</p>
     </footer>
 
-    <script is:inline type="application/json" id="facts" set:html={json(facts)} />
-    <script is:inline type="application/json" id="lucy-scripts" set:html={json(p.lucy)} />
-    <script is:inline type="application/json" id="lucy-answers" set:html={json(p.lucyAnswers)} />
     <script>
       const root = document.documentElement;
       const theme = document.querySelector<HTMLButtonElement>('#theme')!;

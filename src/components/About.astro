@@ -1,5 +1,8 @@
 ---
+import playbook from '../data/lucy-playbook.json';
 import { profile as p } from '../data/profile';
+import { suggestions } from '../lib/ask';
+import { sentences } from '../lib/voice';
 ---
 
 <section id="about" aria-labelledby="h-about">
@@ -12,29 +15,24 @@ import { profile as p } from '../data/profile';
         <div class="wave" aria-hidden="true">{[10, 22, 34, 18, 28, 12].map((h, i) => <i style={`height:${h}px;animation-delay:${i * -0.17}s`} />)}</div>
         <div>
           <h3>Lucy</h3>
-          <p>Mohan's voice guide. Scripted, and answers only from the resume.</p>
+          <p>Mohan's voice guide. Scripted, answers only from his resume and playbook.</p>
         </div>
         <button type="button" class="button primary" id="lucy-play">Play intro</button>
       </div>
 
-      <div class="suggest" role="group" aria-label="Topics Lucy can cover">
-        {p.lucy.map((t, i) => <button type="button" class="quiet" data-topic={i} aria-pressed={i === 0 ? 'true' : 'false'}>{t.topic}</button>)}
-      </div>
-
-      <div id="caption">{p.lucy[0]!.lines.map((l) => <p>{l}</p>)}</div>
-
-      <div class="suggest" id="tries" role="group" aria-label="Questions to try" hidden>
-        {["What is Mohan's speciality?", 'Tell me about his architecture work', 'Has he led teams?'].map((q) => <button type="button" class="quiet" data-try>{q}</button>)}
-      </div>
+      <div id="caption" aria-live="polite"><p>{sentences(playbook.voice.intro).map((t) => <><span class="said">{t}</span>{" "}</>)}</p></div>
 
       <form id="ask-form">
         <label for="q">Ask Lucy about my work</label>
         <div>
-          <input id="q" name="q" type="search" autocomplete="off" placeholder="What is Mohan's speciality?" />
+          <input id="q" name="q" type="search" autocomplete="off" placeholder="Java, Kafka, team size…" />
           <button class="button" type="submit">Ask</button>
           <button class="button" type="button" id="mic" aria-describedby="mic-note" hidden>Speak</button>
         </div>
       </form>
+      <div class="suggest" id="chips" role="group" aria-label="Suggested questions">
+        {suggestions(playbook).slice(0, 4).map((q) => <button type="button" class="quiet">{q}</button>)}
+      </div>
       <p class="hint" id="mic-note" hidden>Speak uses your browser's speech recognition, which may send audio to its provider. This site stores nothing.</p>
       <p class="hint" id="mic-status" role="status"></p>
       <p class="hint" id="lucy-hint" hidden>Your browser has no built-in voice, so Lucy answers in text.</p>
@@ -43,8 +41,9 @@ import { profile as p } from '../data/profile';
 </section>
 
 <script>
-  import { ask, findSetAnswer, type Fact, type SetAnswer } from '../lib/ask';
-  import { pickVoice, speakable } from '../lib/voice';
+  import playbook from '../data/lucy-playbook.json';
+  import { createLucy, suggestions, type Reply } from '../lib/ask';
+  import { pickVoice, sentences, speakable } from '../lib/voice';
 
   // Not in TypeScript's DOM types yet, so only the parts used here are declared.
   interface Recognition extends EventTarget {
@@ -59,18 +58,14 @@ import { profile as p } from '../data/profile';
   }
   type RecognitionClass = new () => Recognition;
 
-  interface Line { text: string; source?: string; href?: string }
-
   const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
-  const facts: Fact[] = JSON.parse($('#facts').textContent!);
-  const setAnswers: SetAnswer[] = JSON.parse($('#lucy-answers').textContent!);
-  const scripts: { topic: string; lines: string[] }[] = JSON.parse($('#lucy-scripts').textContent!);
+  const reply = createLucy(playbook);
+  const questions = suggestions(playbook);
   const panel = $('#lucy'), play = $<HTMLButtonElement>('#lucy-play'), caption = $('#caption'), input = $<HTMLInputElement>('#q');
-  const topics = document.querySelectorAll<HTMLButtonElement>('[data-topic]');
-  const tries = $('#tries');
+  const chips = [...document.querySelectorAll<HTMLButtonElement>('#chips button')];
   const synth = 'speechSynthesis' in window ? window.speechSynthesis : undefined;
 
-  let lines: Line[] = scripts[0]!.lines.map((text) => ({ text }));
+  let lines = sentences(playbook.voice.intro);
   let idleLabel = 'Play intro';
   // Each run gets a number, so late events from a cancelled run are ignored.
   let run = 0;
@@ -83,21 +78,20 @@ import { profile as p } from '../data/profile';
 
   const stop = () => { run++; synth?.cancel(); setSpeaking(false); };
 
-  // Captions are announced only without a voice, so screen readers do not talk over Lucy.
-  const noVoice = () => { stop(); caption.setAttribute('aria-live', 'polite'); $('#lucy-hint').hidden = false; play.hidden = true; };
+  const noVoice = () => { stop(); $('#lucy-hint').hidden = false; play.hidden = true; };
 
   const speak = () => {
     stop();
     if (!synth) return;
     const id = run;
     const voice = pickVoice(synth.getVoices());
-    const rows = [...caption.children];
+    const rows = [...caption.querySelectorAll('.said')];
     setSpeaking(true);
     // One utterance per line: Chrome cuts off long ones, and captions stay in step.
     const next = (i: number) => {
       if (id !== run) return;
       if (i >= lines.length) return setSpeaking(false);
-      const u = new SpeechSynthesisUtterance(speakable(lines[i]!.text));
+      const u = new SpeechSynthesisUtterance(speakable(lines[i]!));
       if (voice) u.voice = voice;
       u.lang = voice?.lang ?? 'en-US';
       // Some phones refuse speech that does not directly follow a tap. Then the text stays up with Play again.
@@ -116,25 +110,41 @@ import { profile as p } from '../data/profile';
     next(0);
   };
 
-  const show = (next: Line[], label: string) => {
+  /** Shows the whole reply. Only the short answer is spoken, so only it is split into lines. */
+  const show = (r: Reply, label: string) => {
     stop();
-    tries.hidden = true;
-    lines = next;
+    lines = sentences(r.short);
     idleLabel = label;
     play.textContent = label;
-    caption.replaceChildren(...next.map((l) => {
-      const p = document.createElement('p');
-      p.append(l.text);
-      if (l.href) {
-        const a = document.createElement('a');
-        a.href = l.href;
-        a.textContent = l.source!;
-        p.append(' ', a);
-      }
-      return p;
-    }));
+    const short = document.createElement('p');
+    lines.forEach((text, i) => {
+      const said = document.createElement('span');
+      said.className = 'said';
+      said.textContent = text;
+      short.append(i ? ' ' : '', said);
+    });
+    caption.replaceChildren(short);
+    if (r.detail) {
+      const detail = document.createElement('p');
+      detail.className = 'detail';
+      detail.textContent = r.detail;
+      caption.append(detail);
+    }
+    if (r.link) {
+      const a = document.createElement('a');
+      a.href = r.link;
+      a.textContent = `See ${document.querySelector(`${r.link} h2`)?.textContent ?? 'more'}`;
+      caption.append(a);
+    }
   };
-  const press = (on?: Element) => topics.forEach((t) => t.setAttribute('aria-pressed', String(t === on)));
+  const intro: Reply = { kind: 'self', short: playbook.voice.intro, detail: '' };
+
+  // The next four questions replace the chips after each answer, never on a timer.
+  let shown = 0;
+  const rotate = () => {
+    shown = (shown + chips.length) % questions.length;
+    chips.forEach((c, i) => { c.textContent = questions[(shown + i) % questions.length]!; });
+  };
 
   if (!synth) noVoice();
   synth?.getVoices(); // Starts loading the voice list in Chrome.
@@ -144,40 +154,19 @@ import { profile as p } from '../data/profile';
     if (panel.classList.contains('speaking')) stop();
     else speak();
   });
-  topics.forEach((t) => t.addEventListener('click', () => {
-    cancelMic();
-    const s = scripts[Number(t.dataset.topic)]!;
-    press(t);
-    show(s.lines.map((text) => ({ text })), 'Play again');
-    speak();
-  }));
   const answer = () => {
     if (!input.value.trim()) return input.focus();
-    press();
-    const set = findSetAnswer(input.value, setAnswers);
-    if (set) {
-      const last = set.lines.length - 1;
-      show(set.lines.map((text, i) => (i === last && set.href ? { text, source: set.href === '#contact' ? 'Contact' : 'See more', href: set.href } : { text })), 'Play again');
-      return speak();
-    }
-    const hits = ask(input.value, facts);
-    show(
-      hits.length
-        ? hits.map((h) => ({ text: h.text, source: h.source, href: h.href }))
-        : [{ text: "I can only answer from Mohan's resume. Try asking about his experience, architecture work or leadership." }],
-      'Play again',
-    );
-    tries.hidden = hits.length > 0;
+    show(reply(input.value), 'Play again');
+    rotate();
     speak();
   };
   $('#ask-form').addEventListener('submit', (e) => { e.preventDefault(); cancelMic(); answer(); });
-  tries.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+  chips.forEach((c) => c.addEventListener('click', () => {
     cancelMic();
-    input.value = b.textContent!;
+    input.value = c.textContent!;
     answer();
-    input.focus(); // The button just clicked is now hidden.
   }));
-  document.querySelectorAll('[data-lucy-intro]').forEach((a) => a.addEventListener('click', () => topics[0]!.click()));
+  document.querySelectorAll('[data-lucy-intro]').forEach((a) => a.addEventListener('click', () => { cancelMic(); show(intro, 'Play intro'); speak(); }));
   addEventListener('pagehide', () => { cancelMic(); stop(); });
 
   const w = window as unknown as Record<string, RecognitionClass | undefined>;

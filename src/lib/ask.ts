@@ -1,118 +1,167 @@
-/** Keyword search over resume facts. It only ever returns text that is already in the profile. */
-export interface Fact {
-  text: string;
-  source: string;
-  href: string;
-  /** Extra words that should match this fact. */
-  tags?: string;
+/**
+ * Picks Lucy's reply from src/data/lucy-playbook.json. Every word Lucy says comes from that file;
+ * this module only decides which entry fits, and never edits or combines answers.
+ */
+export interface Entry {
+  id: string;
+  title: string;
+  keywords: string[];
+  questionVariants: string[];
+  shortAnswer: string;
+  detail: string;
+  sectionLink: string;
 }
-
-/** A set answer, used when one of its phrases appears in the question. */
-export interface SetAnswer {
-  phrases: string[];
-  lines: string[];
-  href?: string;
+export interface Playbook {
+  voice: { intro: string; self: { keywords: string[]; answer: string }; pronounsMeanMohan: string[] };
+  entries: Entry[];
+  fallback: { triggers: string[]; answer: string };
+  synonyms: Record<string, string>;
 }
+export interface Reply { kind: 'entry' | 'self' | 'fallback'; id?: string; short: string; detail: string; link?: string }
 
-const STOP = new Set(
-  'a an and are as at be been by can could did do does for from had has have he her him his how i in into is it its me mohan my of on or r she tagore tell that the their them they this to us was were what when where which who why will with would you your about any much many good kind type still anyone please lucy experience experienced know knows use used work worked'.split(' '),
+/** Words that carry no topic. */
+const FILLER = new Set(
+  'a an and any anyone are as at be been both by can could d did do does for from get give good had hand hands has have hello hey hi how i in into is it its kind know knows known knowledge like long many me mohans much my of ok okay on or please r s she should show some tagore talk tell that the their them there these they this to type us use used using was we were what whats when where which whose will with work worked working works would yourself himself experience experienced area improve improved interested still'.split(' '),
 );
+/** Keywords in the playbook that mean something only when nothing more specific was asked. */
+const SOFT = new Set(['who', 'about', 'why']);
+/** Everyday words that are also keywords. One of these is not enough when half the question is about something else. */
+const GENERIC = new Set('analysis app approach data design impact infrastructure job lead management people performance personal planning platform policy production rest retry role scale search summary team threads tools traffic users values video web workflow'.split(' ').map(stem));
 
-const SYNONYMS: Record<string, string> = {
-  k8s: 'kubernetes', postgres: 'postgresql', mongo: 'mongodb', elastic: 'elasticsearch', rabbit: 'rabbitmq',
-  queue: 'rabbitmq', lead: 'leadership', leader: 'leadership', led: 'leadership', manage: 'leadership',
-  manager: 'leadership', people: 'team', llm: 'ai', genai: 'ai', job: 'role', jobs: 'role', roles: 'role',
-  position: 'role', company: 'employer', companies: 'employer', college: 'education', degree: 'education',
-  university: 'education', study: 'education', studied: 'education', hire: 'contact', reach: 'contact',
-  mail: 'email', speed: 'latency', fast: 'latency', performance: 'latency', scale: 'users', outage: 'incident',
-  outages: 'incident', incidents: 'incident', cv: 'resume', download: 'resume', gpa: 'cgpa', marks: 'cgpa', security: 'oauth',
-  tech: 'skills', technology: 'skills', technologies: 'skills', db: 'database', databases: 'database', award: 'awards', before: 'previous', earlier: 'previous', previously: 'previous', skill: 'skills', stack: 'skills',
+/** Other ways to ask for a topic the playbook covers. These steer matching only and are never shown. */
+const HINTS: Record<string, string> = {
+  speciality: 'profile', specialty: 'profile', specialities: 'profile', specialise: 'profile', specialize: 'profile',
+  specialised: 'profile', specialized: 'profile', specialist: 'profile', specialization: 'profile', specialisation: 'profile',
+  expertise: 'profile', years: 'profile', based: 'profile', located: 'profile', location: 'profile',
+  strengths: 'achievements', strength: 'achievements', accomplishments: 'achievements', projects: 'built', project: 'built',
+  proud: 'achievements', industry: 'profile', industries: 'profile', domain: 'profile', domains: 'profile', senior: 'profile', live: 'profile',
+  summarize: 'summary', summarise: 'summary', build: 'built', led: 'lead', managed: 'management', manage: 'management', technologies: 'stack', languages: 'stack',
+  study: 'education', studied: 'education', mentored: 'mentor', hired: 'hiring',
 };
 
-const stem = (w: string) => (w.length > 4 ? w.replace(/(ing|ed|es|s)$/, '') : w);
+/** The same for whole phrases. "@" stands for any way of naming Mohan. */
+const PHRASES: [string, string][] = [
+  ['does @ do for a living', 'profile'], ['do @ do for a living', 'profile'], ['@ best at', 'profile'], ['what is @ good at', 'profile'], ['what are @ good at', 'profile'],
+  ['kind of engineer', 'profile'], ['how experienced', 'profile'], ['is @ from', 'profile'], ['are @ from', 'profile'], ['system design', 'architecture'],
+];
+const GREETING = /^(hi|hey|hello|good (morning|afternoon|evening))( there)?( lucy)?$/;
 
-export const tokenize = (s: string) =>
-  s.toLowerCase().replace(/[^a-z0-9+#]+/g, ' ').split(' ').filter((w) => w && !STOP.has(w));
-
-const PERSON: Record<string, string> = { mohan: 'you', he: 'you', she: 'you', they: 'you', him: 'you', them: 'you', his: 'your', her: 'your', their: 'your', mohans: 'your', hes: 'you are', shes: 'you are', theyre: 'you are', whats: 'what is', whos: 'who is', wheres: 'where is' };
-
-export function findSetAnswer(question: string, answers: SetAnswer[]): SetAnswer | undefined {
-  const words = question
-    .toLowerCase()
-    .replace(/mohan( tagore( r)?)?['’]s/g, 'your')
-    .replace(/mohan tagore( r\b)?/g, 'mohan')
-    .replace(/['’]/g, '')
-    .replace(/[^a-z0-9]+/g, ' ')
-    .trim()
-    .split(' ')
-    .map((w) => PERSON[w] ?? w);
-  const text = ` ${words.join(' ')} `
-    .replace(/ (is|does|has) you /g, (_, verb: string) => ` ${{ is: 'are', does: 'do', has: 'have' }[verb]} you `)
-    .replace(/^ (hi|hey|hello|ok|okay)( there)?( lucy)? (?=\S)/, ' ')
-    .replace(/(\S) (lucy|please) $/, '$1 ');
-  return answers.find((a) =>
-    a.phrases.some((p) => {
-      const phrase = ` ${p.replace(/^\^|\$$/g, '')} `;
-      return text.includes(phrase) && (!p.startsWith('^') || text.startsWith(phrase)) && (!p.endsWith('$') || text.endsWith(phrase));
-    }));
+function stem(w: string) {
+  return w.length > 3 ? w.replace(/(ing|ed|es|s|e)$/, '') : w;
 }
 
-/** Speech recognition splits names: "rabbit mq" becomes "rabbitmq" if the facts know the joined word. */
-function joinSplitWords(words: string[], known: Set<string>): string[] {
-  const out: string[] = [];
-  for (let i = 0; i < words.length; i++) {
-    const pair = words[i]! + (words[i + 1] ?? '');
-    const joined = SYNONYMS[pair] ?? pair;
-    if (i + 1 < words.length && known.has(joined)) {
-      out.push(joined);
-      i++;
-    } else out.push(words[i]!);
-  }
-  return out;
-}
+const words = (s: string) =>
+  s.toLowerCase().replace(/['’]s\b/g, '').replace(/['’]/g, '').replace(/[^a-z0-9+#]+/g, ' ').trim().split(' ').filter(Boolean);
 
 /** True when one letter is wrong, missing, extra or swapped with its neighbour. */
 function oneTypoApart(a: string, b: string): boolean {
   let i = 0;
   while (i < a.length && a[i] === b[i]) i++;
-  const restA = a.slice(i), restB = b.slice(i);
-  return restA.slice(1) === restB.slice(1) || restA.slice(1) === restB || restA === restB.slice(1)
-    || (restA[0] === restB[1] && restA[1] === restB[0] && restA.slice(2) === restB.slice(2));
+  const x = a.slice(i), y = b.slice(i);
+  return x.slice(1) === y.slice(1) || x.slice(1) === y || x === y.slice(1)
+    || (x[0] === y[1] && x[1] === y[0] && x.slice(2) === y.slice(2));
 }
 
-/** Fixes a typo in a longer word. Short words are left alone: "scala" must not become "scale". */
-function fixTypo(word: string, known: Set<string>): string {
-  if (word.length < 6 || known.has(word) || SYNONYMS[word] || [...known].some((k) => stem(k) === stem(word))) return word;
-  return [...known, ...Object.keys(SYNONYMS)].find((k) => k.length >= 6 && oneTypoApart(word, k)) ?? word;
-}
+export function createLucy(book: Playbook) {
+  const pronouns = new Set(book.voice.pronounsMeanMohan);
+  /** Any way of naming Mohan becomes "@", so "hire you" and "hiring him" are the same phrase. */
+  const sequence = (ws: string[]) => ws.flatMap((w) => (w === '@' || pronouns.has(w) ? '@' : words(book.synonyms[w] ?? w).map(stem)));
+  const fillerStems = new Set([...FILLER].map(stem));
+  const isTopic = (w: string) => w !== '@' && w !== 'lucy' && !fillerStems.has(w) && !SOFT.has(w);
 
-export function ask(question: string, facts: Fact[], limit = 3): Fact[] {
-  const known = new Set(facts.flatMap((f) => tokenize(`${f.text} ${f.tags ?? ''}`)));
-  const terms = [...new Set(joinSplitWords(tokenize(question), known).map((w) => fixTypo(w, known)))].map((w) => [stem(w), ...(SYNONYMS[w] ? [stem(SYNONYMS[w])] : [])]);
-  if (!terms.length) return [];
-
-  const docs = facts.map((f) => ({
-    fact: f,
-    body: new Set(tokenize(f.text).map(stem)),
-    tags: new Set(tokenize(f.tags ?? '').map(stem)),
+  const entries = book.entries.map((entry) => ({
+    entry,
+    title: new Set(words(entry.title).map(stem)),
+    keywords: [...new Set(entry.keywords.map((k) => sequence(words(k)).join(' ')))].map((k) => k.split(' ')),
+    variants: entry.questionVariants.map((v) => {
+      const seq = sequence(words(v));
+      return { raw: words(v).join(' '), exact: seq.filter((w) => w !== '@').join(' '), topics: new Set(seq.filter(isTopic)) };
+    }),
   }));
-  const rarity = (alts: string[]) => {
-    const n = docs.filter((d) => alts.some((a) => d.body.has(a) || d.tags.has(a))).length;
-    return n ? Math.log(1 + docs.length / n) : 0;
+  const vocabulary = new Set(
+    [...book.entries.flatMap((e) => [...e.keywords, ...e.questionVariants]), ...Object.values(book.synonyms), ...book.fallback.triggers]
+      .flatMap(words).concat(Object.keys(HINTS)),
+  );
+  const stems = new Set([...vocabulary].map(stem));
+
+  /** "rabitmq" and "mongo db": fix one typo in longer words, and join words that speech recognition splits. */
+  const tidy = (ws: string[]) => {
+    const out: string[] = [];
+    for (let i = 0; i < ws.length; i++) {
+      const pair = ws[i]! + (ws[i + 1] ?? '');
+      if (i + 1 < ws.length && pair.length > 4 && (vocabulary.has(pair) || book.synonyms[pair])) { out.push(pair); i++; } else out.push(ws[i]!);
+    }
+    return out.map((w) =>
+      w.length < 6 || vocabulary.has(w) || stems.has(stem(w)) || FILLER.has(w) ? w : ([...vocabulary].find((k) => k.length >= 6 && oneTypoApart(w, k)) ?? w));
   };
-  const weights = terms.map(rarity);
 
-  const scored = docs
-    .map((d) => ({
-      fact: d.fact,
-      score: terms.reduce((sum, alts, i) => {
-        const hit = alts.some((a) => d.tags.has(a)) ? 1.5 : alts.some((a) => d.body.has(a)) ? 1 : 0;
-        return sum + hit * weights[i]!;
-      }, 0),
-    }))
-    .filter((s) => s.score > 0)
-    .sort((a, b) => b.score - a.score);
+  const fallback: Reply = { kind: 'fallback', short: book.fallback.answer, detail: '', link: '#contact' };
+  const self: Reply = { kind: 'self', short: book.voice.self.answer, detail: '' };
+  const found = (e: Entry): Reply => ({ kind: 'entry', id: e.id, short: e.shortAnswer, detail: e.detail, link: e.sectionLink });
+  /** Positions in `text` covered by `phrase`, or none. */
+  const cover = (text: string[], phrase: string[]) => {
+    const at = text.findIndex((_, i) => phrase.every((w, n) => text[i + n] === w));
+    return at < 0 ? [] : phrase.map((_, n) => at + n);
+  };
 
-  const best = scored[0]?.score ?? 0;
-  return scored.filter((s) => s.score >= best * 0.6).slice(0, limit).map((s) => s.fact);
+  return function reply(question: string): Reply {
+    const raw = tidy(words(question));
+    const text = raw.join(' ');
+    if (!raw.length) return fallback;
+
+    // "Who are you working for?" is about Mohan, so it must win over "who are you".
+    const asWritten = entries.find((e) => e.variants.some((v) => v.raw === text));
+    if (asWritten) return found(asWritten.entry);
+
+    const noArticles = raw.filter((w) => !/^(an?|the)$/.test(w));
+    const isSelf = GREETING.test(text) || book.voice.self.keywords.some((k) => {
+      const at = cover(noArticles, words(k).filter((w) => w !== 'a'));
+      return at.length > 0 && !sequence(noArticles.filter((_, i) => !at.includes(i))).some(isTopic);
+    });
+    if (isSelf) return self;
+
+    const has = new Set(raw);
+    if (book.fallback.triggers.some((t) => words(t).every((w) => has.has(w)))) return fallback;
+
+    const exact = sequence(raw).filter((w) => w !== '@').join(' ');
+    const known = exact && entries.find((e) => e.variants.some((v) => v.exact === exact));
+    if (known) return found(known.entry);
+
+    let hinted = raw.map((w) => (pronouns.has(w) ? '@' : w)).join(' ');
+    if (/^what (does|do) @ do$/.test(hinted)) hinted = 'profile';
+    for (const [phrase, word] of PHRASES) hinted = ` ${hinted} `.replace(` ${phrase} `, ` ${word} `).trim();
+    const seq = sequence(hinted.split(' ').map((w) => HINTS[w] ?? w));
+    const asked = seq.flatMap((w, i) => (isTopic(w) ? i : []));
+    // "who" and "about" count only when nothing more specific was asked.
+    const soft = !asked.length;
+
+    const scored = entries.map(({ entry, title, keywords, variants }) => {
+      const covered = new Set<number>();
+      let points = 0, onlyGeneric = true;
+      for (const k of keywords) {
+        if (!soft && k.every((w) => SOFT.has(w))) continue;
+        const at = cover(seq, k);
+        if (!at.length) continue;
+        at.forEach((i) => covered.add(i));
+        points += k.length === 1 ? 1 : k.length * 1.5;
+        if (k.some((w) => title.has(w))) points += 0.5;
+        if (k.length > 1 || !GENERIC.has(k[0]!)) onlyGeneric = false;
+      }
+      const coverage = soft ? 1 : asked.filter((i) => covered.has(i)).length / asked.length;
+      const set = new Set(asked.map((i) => seq[i]!));
+      const similar = Math.max(0, ...variants.map((v) => (2 * [...set].filter((w) => v.topics.has(w)).length) / (set.size + v.topics.size || 1)));
+      const fits = (points > 0 && (onlyGeneric ? coverage > 0.5 : coverage >= 0.5)) || similar >= 0.75;
+      // The last term prefers the more focused entry when two share a keyword.
+      return { entry, score: fits ? points * coverage + similar - keywords.length / 100 : 0 };
+    });
+    const best = scored.reduce((a, b) => (b.score > a.score ? b : a));
+    return best.score > 0.3 ? found(best.entry) : fallback;
+  };
+}
+
+/** One third-person question per entry, for the suggestion chips. The first four are the widest topics. */
+export function suggestions(book: Playbook): string[] {
+  const first = ['L2', 'L19', 'L6', 'L11'];
+  const rank = (e: Entry) => (first.includes(e.id) ? first.indexOf(e.id) : first.length);
+  return [...book.entries].sort((a, b) => rank(a) - rank(b)).flatMap((e) => e.questionVariants.find((q) => /\b(he|his|mohan)\b/i.test(q)) ?? []);
 }

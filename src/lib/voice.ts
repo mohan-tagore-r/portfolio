@@ -11,6 +11,9 @@ export function pickVoice<V extends { name: string; lang: string; default: boole
 }
 
 /** Rewrites symbols that speech engines misread. Captions keep the original text. */
+/** One utterance per sentence, because Chrome cuts off long ones. "B.E. in" is not a sentence end. */
+export const sentences = (s: string) => s.match(/.+?[.!?](?=\s+[A-Z]|$)|.+$/g)?.map((x) => x.trim()) ?? [];
+
 export const speakable = (s: string) =>
   s
     .replace(/~\s?/g, 'about ')
@@ -20,9 +23,9 @@ export const speakable = (s: string) =>
     .replace(/(\d+)K\b/g, '$1 thousand')
     .replace(/(\d+)\+/g, 'over $1')
     .replace(/\b0 to 1\b/g, 'zero to one')
-    .replace(/\bp95\b/gi, '95th percentile')
+    .replace(/\bp(9\d)\b/gi, '$1th percentile')
     .replace(/\bms\b/g, 'milliseconds')
     .replace(/\byrs\b/g, 'years')
-    .replace(/(\d+)×/g, '$1 times')
+    .replace(/(\d+)(?:×|x\b)/g, '$1 times')
     .replace(/×(\d+)/g, ', $1 times')
     .replace(/_/g, ' ');

@@ -153,11 +153,10 @@ dd { max-width: 44rem; }
 .hint:empty { margin: 0; }
 @keyframes talk { from { transform: scaleY(0.25); } to { transform: scaleY(1); } }
 .suggest { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-block: 1.25rem 1rem; }
-.suggest [aria-pressed='true'] { color: var(--text); border-color: var(--store); }
-#caption:has(+ #tries:not([hidden])) { min-height: 0; }
 #caption { display: grid; gap: 0.5rem; align-content: start; min-height: 13rem; }
-#caption p { color: var(--muted); }
-#caption .now, .lucy:not(.speaking) #caption p { color: var(--text); }
+#caption .detail, .speaking .said { color: var(--muted); }
+.speaking .said.now { color: var(--text); }
+#caption a { justify-self: start; padding-block: 0.625rem; }
 #ask-form { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--line); }
 #ask-form label { font-weight: 500; }
 #ask-form div { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.5rem; }

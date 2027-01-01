@@ -15,7 +15,7 @@ npm run build    # type-check and build to dist/
 
 ## Edit content
 
-Everything lives in [`src/data/profile.ts`](src/data/profile.ts). The page, `/llms.txt`, `/resume.json`, the structured data, the "Ask Lucy" search and the curl card are all generated from it.
+Everything lives in [`src/data/profile.ts`](src/data/profile.ts). The page, `/llms.txt`, `/resume.json`, the structured data and the curl card are all generated from it.
 
 - **Links:** replace placeholders such as `EMAIL_HERE`. Until then they show as dashed boxes in `npm run dev` and are left out of the built site.
 - **Designs:** the section and its diagram node stay hidden until at least one entry in `designs` has a real link. Run `npm run og` after the first one.
@@ -31,6 +31,6 @@ Import the repo in Vercel and keep the detected Astro settings. Every push to th
 
 ## Lucy
 
-Lucy, the voice guide in the About section, uses the browser's built-in speech. There is no AI model, API key or cost. Edit what Lucy says under `lucy` in `src/data/profile.ts`. The voice depends on the visitor's device, and without one Lucy answers in text.
+Lucy, the voice guide in the About section, uses the browser's built-in speech. There is no AI model, API key or cost. Everything Lucy says comes from [`src/data/lucy-playbook.json`](src/data/lucy-playbook.json); `src/lib/ask.ts` only picks the entry that fits. The voice depends on the visitor's device, and without one Lucy answers in text.
 
 The Speak button uses the browser's speech recognition and is hidden where that is missing. Some browsers send the audio to their own speech service. It needs HTTPS or localhost.

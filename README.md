@@ -27,7 +27,7 @@ Everything lives in [`src/data/profile.ts`](src/data/profile.ts). The page, `/ll
 
 Import the repo in Vercel and keep the detected Astro settings. Every push to the main branch redeploys. For a custom domain, set the `SITE_URL` environment variable to its full URL.
 
-`middleware.ts` answers `curl https://<site>` with a plain-text card. It only runs on Vercel, not in `npm run dev`.
+`curl https://<site>` returns a plain-text card: a route in `vercel.json` sends curl to the prebuilt `/card.txt`. It only applies on Vercel, not in `npm run dev`.
 
 ## Lucy
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import middleware from '../middleware.ts';
 import { ask, findSetAnswer } from '../src/lib/ask.ts';
 import { profile } from '../src/data/profile.ts';
 import { facts } from '../src/lib/facts.ts';
@@ -68,10 +68,11 @@ test('generated files never publish placeholders or TODOs', () => {
   assert.doesNotMatch(out, /EMAIL_HERE|_URL|DESIGN_LINK|TODO|Confirm/);
 });
 
-test('middleware answers curl and ignores browsers', async () => {
-  const req = (ua: string) => new Request('https://example.com/', { headers: { 'user-agent': ua } });
-  assert.match(await middleware(req('curl/8.9.1'))!.text(), /Mohan Tagore R/);
-  assert.equal(middleware(req('Mozilla/5.0')), undefined);
+test('only curl is routed to the text card', () => {
+  const { routes } = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'));
+  assert.equal(routes.length, 1);
+  assert.equal(routes[0].dest, '/card.txt');
+  assert.deepEqual(routes[0].has, [{ type: 'header', key: 'user-agent', value: { pre: 'curl/' } }]);
 });
 
 test('Lucy reads symbols as words', () => {

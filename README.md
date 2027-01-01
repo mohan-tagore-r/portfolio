@@ -1,6 +1,6 @@
 # Portfolio
 
-The portfolio of Mohan Tagore R, designed as a system architecture diagram. It is a static [Astro](https://astro.build) site with no tracking, no backend and no API keys.
+The portfolio of Mohan Tagore R, designed as a system architecture diagram. Live at [mohan-tagore-r.vercel.app](https://mohan-tagore-r.vercel.app). It is a static [Astro](https://astro.build) site with no tracking, no backend and no API keys.
 
 ## Run locally
 

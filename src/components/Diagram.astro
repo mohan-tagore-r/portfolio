@@ -88,10 +88,17 @@ const tall = nodes.map((n, i) => {
 <script>
   const button = document.querySelector<HTMLButtonElement>('#motion')!;
   const svgs = document.querySelectorAll<SVGSVGElement>('#diagram svg');
+  const diagram = document.querySelector<HTMLElement>('#diagram')!;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let paused = false;
-  button.addEventListener('click', () => {
-    paused = !paused;
-    svgs.forEach((s) => (paused ? s.pauseAnimations() : s.unpauseAnimations()));
-    button.textContent = paused ? 'Resume traffic' : 'Pause traffic';
-  });
+  const setPaused = (on: boolean) => {
+    paused = on;
+    diagram.classList.toggle('playing', !on);
+    svgs.forEach((s) => (on ? s.pauseAnimations() : s.unpauseAnimations()));
+    button.textContent = on ? 'Play traffic' : 'Pause traffic';
+  };
+  // With reduced motion, traffic starts off and plays only if the visitor asks for it.
+  setPaused(reduced.matches);
+  reduced.addEventListener('change', () => setPaused(reduced.matches));
+  button.addEventListener('click', () => setPaused(!paused));
 </script>

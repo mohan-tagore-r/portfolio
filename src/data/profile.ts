@@ -26,6 +26,8 @@ export const profile = {
   location: 'Bengaluru, India',
   pitch:
     'I build backend platforms from zero, keep them fast and reliable in production, and lead the teams behind them.',
+  /** One scannable line under the pitch. */
+  proof: ['0 → 400K+ users', 'p95 < 300 ms', '12 yrs', 'team of up to 10 built'],
   summary:
     'Lead backend and platform engineer with 12 years of experience in Java and Spring Boot across agri-tech, insurance and healthcare. Founding engineering lead of an agri-tech e-commerce platform that went from zero to 400K+ registered farmers.',
   about: [
@@ -65,7 +67,7 @@ export const profile = {
     {
       topic: 'Leadership',
       lines: [
-        'Mohan leads a team of 10 across backend, React Native and web, and owns hiring, planning and code reviews.',
+        'Mohan built and led a team of up to 10 across backend, React Native and web, owning hiring, planning and code reviews.',
         'At Go Digit, Mohan grew to lead 20 engineers and mentored people from freshers to senior level.',
         'When production breaks, Mohan leads the response, from triage to post-mortem.',
       ],
@@ -75,19 +77,91 @@ export const profile = {
   /**
    * Set answers for questions that keyword search gets wrong. Checked first, in order.
    * Write phrases as if asked to you: "Mohan", "he", "she" and "they" all become "you".
-   * End a phrase with $ to match only at the end of the question.
+   * "does he" and "is he" become "do you" and "are you".
+   * Start a phrase with ^ or end it with $ to match only at the start or end of the question.
    */
   lucyAnswers: [
     {
       phrases: [
-        'leaving', 'leave your', 'switch jobs', 'changing jobs', 'looking for a change', 'salary', 'ctc', 'compensation',
-        'notice period', 'weakness', 'weaknesses', 'relocate', 'relocation', 'remote', 'visa',
+        '^hi$', '^hello$', '^hey$', '^lucy$', '^there$', '^good morning$', '^good afternoon$', '^good evening$',
+        '^how are you$',
       ],
-      lines: ["That's one to ask Mohan directly. I only know what's in the resume."],
+      lines: [
+        "Hi, I'm Lucy. Ask me about Mohan's speciality, projects, team or career.",
+      ],
+    },
+    {
+      phrases: [
+        '^thanks$', '^thank you$', '^thank you so much$', '^bye$', '^goodbye$',
+      ],
+      lines: [
+        'Thanks for stopping by. Email or LinkedIn is the best way to reach Mohan.',
+      ],
       href: '#contact',
     },
     {
-      phrases: ['about yourself', 'about you$', 'who are you', 'who is you', 'introduce yourself', 'introduce you', 'your background'],
+      phrases: [
+        'are you an ai$', 'are you ai$', 'are you a bot$', 'are you a robot$', 'are you real$', 'are you human$',
+        'are you a human$', 'chatgpt', 'build you$', 'built you$', 'made you$', 'created you$',
+      ],
+      lines: [
+        "I'm a scripted guide, not an AI model.",
+        "My answers are written ahead or come straight from Mohan's resume, so I don't make things up.",
+      ],
+    },
+    {
+      phrases: [
+        'what can you do$', 'can you help$', '^help$', '^help me$', 'can i ask', 'should i ask', 'what do you know$',
+      ],
+      lines: [
+        "I can tell you about Mohan's speciality, projects, tech stack, team, career and education.",
+        'You can also name a technology or a company, such as RabbitMQ or Accenture.',
+      ],
+    },
+    {
+      phrases: [
+        'leaving', 'leave your', 'switch jobs', 'changing jobs', 'looking for a change', 'salary', 'ctc',
+        'compensation', 'notice period', 'weakness', 'weaknesses', 'relocate', 'relocation', 'remote', 'visa',
+        'how old', 'your age', 'married', 'hobby', 'hobbies', 'free time', 'your family', 'motivates you',
+        'about a failure', 'your failure', 'your failures', 'biggest failure', 'mistake', 'mistakes',
+      ],
+      lines: [
+        "That's one to ask Mohan directly. I only know what's in the resume.",
+      ],
+      href: '#contact',
+    },
+    {
+      phrases: [
+        'phone', 'mobile number', 'whatsapp', 'call you$',
+      ],
+      lines: [
+        "I can't share a phone number. Email or LinkedIn is the best way to reach Mohan.",
+      ],
+      href: '#contact',
+    },
+    {
+      phrases: [
+        'speciality', 'specialty', 'specialities', 'specialties', 'specialise', 'specialize', 'specialised',
+        'specialized', 'specialist', 'specialisation', 'specialization', 'specality', 'speciallity', 'expertise',
+        'expert in$', 'expert at$', 'you good at$', 'you best at$', 'you great at$', 'known for$', 'core skill',
+        'core skills', 'main skill', 'main skills', 'top skills', 'key skills', 'strongest skill', 'strongest skills',
+        'what do you do$', 'you do for a living', 'what you do$', 'kind of engineer', 'type of engineer',
+        'sort of engineer',
+      ],
+      lines: [
+        "Mohan's speciality is building backend platforms from zero, keeping them fast and reliable in production, and leading the teams behind them.",
+        'The core stack is Java and Spring Boot, with strengths in system design and event-driven architecture.',
+        'One example is an agri-tech platform that went from zero to over 400,000 registered farmers.',
+      ],
+      href: '#impact',
+    },
+    {
+      phrases: [
+        'about yourself', 'about you$', 'who are you', 'introduce yourself', 'introduce you', 'your background',
+        'summarize you', 'summarise you', 'summarize your experience', 'summarise your experience', 'summary$',
+        'overview$', 'about your experience$', 'about your work$', 'your work experience$', 'elevator pitch',
+        'in a nutshell',
+      ],
       lines: [
         "I'm Lucy, a scripted voice guide. Here's the short version on Mohan.",
         'Mohan is a lead backend and platform engineer in Bengaluru, with 12 years of experience building backend systems.',
@@ -96,7 +170,11 @@ export const profile = {
       href: '#about',
     },
     {
-      phrases: ['hire you', 'hiring you', 'why you$', 'stand out', 'strength', 'strengths', 'good fit', 'biggest achievement', 'proudest'],
+      phrases: [
+        'hire you', 'hiring you', 'why you$', 'stand out', 'strength', 'strengths', 'good fit', 'achievement',
+        'achievements', 'accomplishment', 'accomplishments', 'proudest', 'proud of', 'you different', 'you special',
+        'you unique',
+      ],
       lines: [
         'Three results stand out.',
         'Mohan took an agri-tech platform from zero to over 400,000 registered farmers, with 95th percentile API latency under 300 milliseconds.',
@@ -106,16 +184,210 @@ export const profile = {
       href: '#impact',
     },
     {
-      phrases: ['you scale', 'scale the', 'scale it', 'scale this', 'scaling', '10x', 'ten times'],
+      phrases: [
+        'you scale', 'scale the', 'scale it', 'scale this', 'scaling', '10x', 'ten times',
+      ],
       lines: [
         'Mohan designed a target architecture for ten times the scale, with a phased roadmap instead of a rewrite.',
-        'It uses autoscaling on AWS, a transactional outbox, event-driven integration, read replicas and automated rollback.',
+        'It uses autoscaling, a transactional outbox, event-driven integration, read replicas and automated rollback.',
       ],
       href: '#ten-x-architecture',
     },
     {
-      phrases: ['speak', 'spoken', 'mother tongue', 'native language'],
-      lines: ['Mohan speaks Telugu, English, Tamil, Kannada and some Hindi. Telugu is the native language.'],
+      phrases: ['architecture work', 'architecture experience', 'your architecture$', 'system design work', 'system design experience'],
+      lines: [
+        'Mohan chose a modular monolith first, so a lean team could ship quickly.',
+        'Notifications and events were split out, so campaigns would not slow down checkout.',
+        'Mohan then designed a target architecture for ten times the scale, with a phased roadmap to reach it.',
+      ],
+      href: '#case-studies',
+    },
+    {
+      phrases: [
+        'why not microservices', 'why a monolith', 'why monolith', 'why a modular monolith', 'choose a monolith',
+        'chose a monolith', 'choose a modular monolith', 'chose a modular monolith',
+      ],
+      lines: [
+        'The team was lean and the product did not exist yet, so Mohan chose a modular monolith to ship fast with less to operate.',
+        'Only notifications and events became separate services, because that work arrives in bursts and would slow down checkout.',
+      ],
+      href: '#modular-monolith',
+    },
+    {
+      phrases: [
+        'challenge', 'challenges', 'challenging', 'hard problem', 'hardest', 'toughest', 'difficult', 'most complex',
+        'tricky',
+      ],
+      lines: [
+        'Here is one from the case studies. The platform became overloaded during campaigns, even though the heavy work was already queued.',
+        'Mohan traced it to request threads that waited on the message broker, then designed a fix that moves publishing off those threads.',
+      ],
+      href: '#queue-bottleneck',
+    },
+    {
+      phrases: [
+        'what projects', 'which projects', 'about a project', 'your projects', 'your project', 'projects$',
+        'best project', 'biggest project', 'favourite project', 'favorite project', 'case study', 'case studies',
+      ],
+      lines: [
+        'The main one is an agri-tech e-commerce platform that Mohan took from zero to over 400,000 registered farmers.',
+        'At Go Digit, Mohan rebuilt the policy endorsement module. At Accenture, Mohan led the technical execution of moving over 100 SOAP services to REST.',
+        'The case studies below cover the design decisions in more depth.',
+      ],
+      href: '#modular-monolith',
+    },
+    {
+      phrases: [
+        'handle incidents', 'handle an incident', 'handle outages', 'handle an outage', 'production issues',
+        'production issue', 'things break', 'things breaking', 'something breaks', 'production breaks', 'goes down',
+        'on call', '2am', '2 am', 'under pressure',
+      ],
+      lines: [
+        'Mohan leads production incident response end to end: triage, mitigation, root-cause analysis and post-mortems.',
+        'At Go Digit, Mohan owned 5 microservices and used distributed tracing to find and fix failures quickly.',
+      ],
+      href: '#experience',
+    },
+    {
+      phrases: [
+        'llm', 'llms', 'generative ai', 'gen ai', 'genai', 'ai experience', 'worked with ai', 'work with ai',
+        'worked on ai', 'used ai', 'use ai', 'know ai', 'ai tools', 'ai skills',
+      ],
+      lines: [
+        'At Zuari FarmHub, Mohan built AI-powered internal tools: read-only, secured connectors for business dashboards, and a marketing analytics tool in beta.',
+        'The AI tools on the resume are the Model Context Protocol, Claude and the Gemini API.',
+      ],
+      href: '#skills',
+    },
+    {
+      phrases: [
+        'full stack', 'fullstack', 'frontend', 'front end', 'backend or',
+      ],
+      lines: [
+        'Mohan is a backend engineer first, with working knowledge of React and React Native.',
+        'The team Mohan built and led covers backend, React Native and web.',
+      ],
+      href: '#skills',
+    },
+    {
+      phrases: [
+        'tech stack', 'your stack', 'technologies do you', 'technologies have you', 'what technologies',
+        'which technologies', 'tools do you use', 'your skills$', 'what skills', 'your skill set', 'your skillset',
+      ],
+      lines: [
+        'The core is Java and Spring Boot, with PostgreSQL, MySQL, MongoDB, Redis and Elasticsearch for data.',
+        'Around that: RabbitMQ for messaging, AWS and Docker for deployment, and Prometheus, Grafana and Dynatrace for monitoring.',
+      ],
+      href: '#skills',
+    },
+    {
+      phrases: [
+        'manager or', 'engineer or', 'still code', 'still coding', 'do you code$', 'write code', 'you hands on',
+        'how hands on', 'hands on$',
+      ],
+      lines: [
+        'Mohan built and led a team of up to 10, owning its planning, code reviews and engineering standards.',
+        'Mohan also built AI-powered internal tools, and is looking for hands-on lead roles.',
+      ],
+      href: '#experience',
+    },
+    {
+      phrases: [
+        'leadership style', 'management style', 'work style', 'working style', 'like to work with', 'kind of leader',
+        'good leader', 'good manager',
+      ],
+      lines: [
+        "The resume doesn't describe a style, but it shows what Mohan does as a lead.",
+        'Mohan owns hiring, planning, code reviews and engineering standards, and has mentored people from freshers to senior level.',
+      ],
+      href: '#experience',
+    },
+    {
+      phrases: [
+        'team size', 'size of your team', 'how big a team', 'how big are your team', 'how big is your team',
+        'people do you manage', 'people do you lead', 'people have you', 'people report', 'managed people',
+        'manage people', 'managed a team', 'manage a team', 'led a team', 'lead a team', 'led teams', 'lead teams', 'managed teams', 'led any teams',
+      ],
+      lines: [
+        'At Zuari FarmHub, Mohan built and led a team of up to 10 across backend, React Native and web.',
+        'The largest team was 20 engineers, at Go Digit.',
+      ],
+      href: '#experience',
+    },
+    {
+      phrases: ['people use', 'people are using', 'people using'],
+      lines: ['The platform has over 400,000 registered farmers, with over 60,000 active each month and about 7,000 each day.'],
+      href: '#impact',
+    },
+    {
+      phrases: [
+        'industry', 'industries', 'domains', 'which domain', 'what domain', 'sectors',
+      ],
+      lines: [
+        'Three so far: healthcare at Accenture, insurance at Go Digit, and agri-tech at Zuari FarmHub.',
+      ],
+      href: '#experience',
+    },
+    {
+      phrases: [
+        'startup', 'startups', 'start up', 'from scratch', 'zero to one', '0 to 1', 'founding',
+      ],
+      lines: [
+        "The resume doesn't list a startup, but Mohan has done zero-to-one work inside a larger group.",
+        'As founding engineering lead at Zuari FarmHub, Mohan took the platform from zero to over 400,000 registered farmers.',
+      ],
+      href: '#experience',
+    },
+    {
+      phrases: [
+        'how experienced', 'how senior', 'how many years$', 'how many years of experience', 'years of experience$',
+        'total experience', 'how much experience$', 'how much experience do you have$',
+      ],
+      lines: [
+        'Mohan has 12 years of experience in Java and Spring Boot backend systems, starting in 2014.',
+        'The current role is Senior Team Lead at Zuari FarmHub.',
+      ],
+      href: '#experience',
+    },
+    {
+      phrases: [
+        'first job', 'first company', 'first role', 'start your career', 'started your career', 'you start$',
+        'career start',
+      ],
+      lines: [
+        'Mohan started at Accenture in September 2014, working on US health and public sector applications.',
+      ],
+      href: '#experience',
+    },
+    {
+      phrases: [
+        'where do you work$', 'where do you work now', 'where are you working', 'your job$', 'your current job',
+        'current company', 'current employer', 'you working on now', 'you working on$', 'you working on currently',
+        'you currently',
+      ],
+      lines: [
+        'Mohan is Senior Team Lead at Zuari FarmHub, an agri-tech e-commerce platform, and has been there since June 2023.',
+        'The work covers architecture and incident response, and Mohan built and led a team of up to 10.',
+      ],
+      href: '#experience',
+    },
+    {
+      phrases: [
+        'where are you$', 'where are you from', 'where are you based', 'where are you located', 'where do you live',
+        'your location',
+      ],
+      lines: [
+        'Mohan is based in Bengaluru, India.',
+      ],
+      href: '#top',
+    },
+    {
+      phrases: [
+        'speak', 'spoken', 'mother tongue', 'native language',
+      ],
+      lines: [
+        'Mohan speaks Telugu, English, Tamil, Kannada and some Hindi. Telugu is the native language.',
+      ],
       href: '#about',
     },
   ],
@@ -132,7 +404,7 @@ export const profile = {
 
   /** Before/after values are real. Single values get no sparkline, so no trend is implied. */
   impact: [
-    { value: '400K+', label: 'registered farmers', note: 'Platform taken from 0 to 1, across 4 Indian states' },
+    { value: '400K+', label: 'registered farmers', note: 'Platform taken from 0 to 1, across 4 states' },
     { value: '< 300 ms', label: 'p95 API latency', note: 'Agri-tech e-commerce platform' },
     {
       value: '~30% → ~1%',
@@ -143,7 +415,7 @@ export const profile = {
     { value: '60K+', label: 'monthly active users', note: '~7K daily active users' },
     { value: '12 yrs', label: 'uptime', note: 'Building backend systems since 2014' },
     { value: '100+', label: 'SOAP services moved to REST', note: 'Zero-downtime cutover' },
-    { value: '20', label: 'engineers, largest team led', note: 'In insurance. Currently leading 10' },
+    { value: '20', label: 'engineers, largest team led', note: 'In insurance. Built and led a team of up to 10 in agri-tech' },
   ] as { value: string; label: string; note: string; series?: [number, number] }[],
 
   experience: [
@@ -163,7 +435,7 @@ export const profile = {
         'Architected an event-driven notification pipeline on RabbitMQ to absorb campaign bursts.',
         'Lead production incident response end to end: triage, mitigation, root-cause analysis and post-mortems.',
         'Built AI-powered internal tools: read-only, OAuth-secured MCP connectors for business dashboards, and a marketing analytics tool (beta).',
-        'Lead a team of 10 across backend, React Native and web, owning hiring, planning, code reviews and engineering standards.',
+        'Built and led a team of up to 10 across backend, React Native and web, owning hiring, planning, code reviews and engineering standards.',
       ],
     },
     {
@@ -214,7 +486,7 @@ export const profile = {
       context:
         'I was the founding engineering lead on an agri-tech e-commerce platform, with a lean team and a product that did not exist yet.',
       decision:
-        'I chose a Spring Boot modular monolith and extracted only notifications and events, the two workloads that arrive in bursts.',
+        'I chose a modular monolith and extracted only notifications and events, the two workloads that arrive in bursts.',
       tradeOff:
         'We gave up independent scaling and deployment for most modules. In return we got fast delivery and far less to operate, while campaigns stayed isolated from checkout.',
       whereItBreaks:
@@ -231,7 +503,7 @@ export const profile = {
       context:
         'Multi-channel campaigns send traffic in sharp bursts, and that load must not slow down customers who are checking out.',
       decision:
-        'I architected an event-driven pipeline on RabbitMQ in services separate from the core platform, so bursts wait in a queue while consumers work through them.',
+        'I architected an event-driven pipeline on a message broker, in services separate from the core platform, so bursts wait in a queue while consumers work through them.',
       tradeOff:
         'Processing becomes eventually consistent. Callers learn that work was accepted, not that it finished, so failures need their own visibility.',
       whereItBreaks:
@@ -264,7 +536,7 @@ export const profile = {
       context:
         'The platform had grown to 400K+ registered farmers. I needed a credible path to 10× that a lean team could deliver in steps.',
       decision:
-        'I designed the HLD, LLD and a phased roadmap: managed AWS compute with autoscaling, a transactional outbox, event-driven integration, read replicas, centralised observability, and CI/CD with automated rollback.',
+        'I designed the HLD, LLD and a phased roadmap: managed cloud compute with autoscaling, a transactional outbox, event-driven integration, read replicas, centralised observability, and CI/CD with automated rollback.',
       tradeOff:
         'Phasing takes longer than one large migration and means running old and new side by side, but each step can be rolled back and delivers value by itself.',
       whereItBreaks:
@@ -317,7 +589,6 @@ export const profile = {
   ],
 
   awards: [
-    { title: 'Best Performer', by: 'Zuari FarmHub', years: '2024' },
     { title: 'Wall of Awesomeness', by: 'Go Digit', years: '2023' },
     { title: 'Tech Titan ×3', by: 'Go Digit', years: '2021–2022' },
     { title: 'Face of the Month ×2', by: 'Accenture', years: '2018, 2019' },

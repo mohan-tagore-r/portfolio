@@ -23,10 +23,14 @@ import { profile as p } from '../data/profile';
 
       <div id="caption">{p.lucy[0]!.lines.map((l) => <p>{l}</p>)}</div>
 
+      <div class="suggest" id="tries" role="group" aria-label="Questions to try" hidden>
+        {["What is Mohan's speciality?", 'Tell me about his architecture work', 'Has he led teams?'].map((q) => <button type="button" class="quiet" data-try>{q}</button>)}
+      </div>
+
       <form id="ask-form">
         <label for="q">Ask Lucy about my work</label>
         <div>
-          <input id="q" name="q" type="search" autocomplete="off" placeholder="RabbitMQ, team size, databases…" />
+          <input id="q" name="q" type="search" autocomplete="off" placeholder="What is Mohan's speciality?" />
           <button class="button" type="submit">Ask</button>
           <button class="button" type="button" id="mic" aria-describedby="mic-note" hidden>Speak</button>
         </div>
@@ -63,6 +67,7 @@ import { profile as p } from '../data/profile';
   const scripts: { topic: string; lines: string[] }[] = JSON.parse($('#lucy-scripts').textContent!);
   const panel = $('#lucy'), play = $<HTMLButtonElement>('#lucy-play'), caption = $('#caption'), input = $<HTMLInputElement>('#q');
   const topics = document.querySelectorAll<HTMLButtonElement>('[data-topic]');
+  const tries = $('#tries');
   const synth = 'speechSynthesis' in window ? window.speechSynthesis : undefined;
 
   let lines: Line[] = scripts[0]!.lines.map((text) => ({ text }));
@@ -113,6 +118,7 @@ import { profile as p } from '../data/profile';
 
   const show = (next: Line[], label: string) => {
     stop();
+    tries.hidden = true;
     lines = next;
     idleLabel = label;
     play.textContent = label;
@@ -151,19 +157,26 @@ import { profile as p } from '../data/profile';
     const set = findSetAnswer(input.value, setAnswers);
     if (set) {
       const last = set.lines.length - 1;
-      show(set.lines.map((text, i) => (i === last ? { text, source: set.href === '#contact' ? 'Contact' : 'See more', href: set.href } : { text })), 'Play again');
+      show(set.lines.map((text, i) => (i === last && set.href ? { text, source: set.href === '#contact' ? 'Contact' : 'See more', href: set.href } : { text })), 'Play again');
       return speak();
     }
     const hits = ask(input.value, facts);
     show(
       hits.length
         ? hits.map((h) => ({ text: h.text, source: h.source, href: h.href }))
-        : [{ text: "The resume doesn't mention that. Try a technology, a company, or a topic such as latency." }],
+        : [{ text: "I can only answer from Mohan's resume. Try asking about his experience, architecture work or leadership." }],
       'Play again',
     );
+    tries.hidden = hits.length > 0;
     speak();
   };
   $('#ask-form').addEventListener('submit', (e) => { e.preventDefault(); cancelMic(); answer(); });
+  tries.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+    cancelMic();
+    input.value = b.textContent!;
+    answer();
+    input.focus(); // The button just clicked is now hidden.
+  }));
   document.querySelectorAll('[data-lucy-intro]').forEach((a) => a.addEventListener('click', () => topics[0]!.click()));
   addEventListener('pagehide', () => { cancelMic(); stop(); });
 

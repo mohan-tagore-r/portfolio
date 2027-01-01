@@ -18,7 +18,7 @@ export const facts: Fact[] = [
       text: `${e.company}: ${e.spans.map((s) => `${s.role} (${formatRange(s.start, s.end)})`).join(', ')}.`,
       source: 'Experience',
       href: '#experience',
-      tags: `role employer career history ${e.end ? 'previous past' : 'current now today'}`,
+      tags: `role employer career history years long ${e.end ? 'previous past' : 'current now today'}`,
     },
     ...e.highlights.map((h) => ({ text: h, source: e.company, href: '#experience' })),
   ]),
@@ -31,7 +31,7 @@ export const facts: Fact[] = [
   })),
   {
     text: `${p.education.degree}, ${p.education.school}, ${p.education.year}. ${p.education.grade}.`,
-    source: 'Education', href: '#experience', tags: 'education',
+    source: 'Education', href: '#experience', tags: 'education cgpa',
   },
   { text: `Awards: ${p.awards.map((a) => `${a.title} (${a.by}, ${a.years})`).join('; ')}.`, source: 'Awards', href: '#experience', tags: 'awards recognition' },
   {

@@ -11,11 +11,11 @@ export interface Fact {
 export interface SetAnswer {
   phrases: string[];
   lines: string[];
-  href: string;
+  href?: string;
 }
 
 const STOP = new Set(
-  'a an and are as at be been by can could did do does for from had has have he her him his how i in into is it its me mohan my of on or r she tagore tell that the their them they this to us was were what when where which who why will with would you your about any much many experience experienced know knows use used work worked'.split(' '),
+  'a an and are as at be been by can could did do does for from had has have he her him his how i in into is it its me mohan my of on or r she tagore tell that the their them they this to us was were what when where which who why will with would you your about any much many good kind type still anyone please lucy experience experienced know knows use used work worked'.split(' '),
 );
 
 const SYNONYMS: Record<string, string> = {
@@ -25,7 +25,8 @@ const SYNONYMS: Record<string, string> = {
   position: 'role', company: 'employer', companies: 'employer', college: 'education', degree: 'education',
   university: 'education', study: 'education', studied: 'education', hire: 'contact', reach: 'contact',
   mail: 'email', speed: 'latency', fast: 'latency', performance: 'latency', scale: 'users', outage: 'incident',
-  outages: 'incident', db: 'database', databases: 'database', award: 'awards', before: 'previous', earlier: 'previous', previously: 'previous', skill: 'skills', stack: 'skills',
+  outages: 'incident', incidents: 'incident', cv: 'resume', download: 'resume', gpa: 'cgpa', marks: 'cgpa', security: 'oauth',
+  tech: 'skills', technology: 'skills', technologies: 'skills', db: 'database', databases: 'database', award: 'awards', before: 'previous', earlier: 'previous', previously: 'previous', skill: 'skills', stack: 'skills',
 };
 
 const stem = (w: string) => (w.length > 4 ? w.replace(/(ing|ed|es|s)$/, '') : w);
@@ -33,7 +34,7 @@ const stem = (w: string) => (w.length > 4 ? w.replace(/(ing|ed|es|s)$/, '') : w)
 export const tokenize = (s: string) =>
   s.toLowerCase().replace(/[^a-z0-9+#]+/g, ' ').split(' ').filter((w) => w && !STOP.has(w));
 
-const PERSON: Record<string, string> = { mohan: 'you', he: 'you', she: 'you', they: 'you', him: 'you', them: 'you', his: 'your', her: 'your', their: 'your' };
+const PERSON: Record<string, string> = { mohan: 'you', he: 'you', she: 'you', they: 'you', him: 'you', them: 'you', his: 'your', her: 'your', their: 'your', mohans: 'your', hes: 'you are', shes: 'you are', theyre: 'you are', whats: 'what is', whos: 'who is', wheres: 'where is' };
 
 export function findSetAnswer(question: string, answers: SetAnswer[]): SetAnswer | undefined {
   const words = question
@@ -45,9 +46,15 @@ export function findSetAnswer(question: string, answers: SetAnswer[]): SetAnswer
     .trim()
     .split(' ')
     .map((w) => PERSON[w] ?? w);
-  const text = ` ${words.join(' ')} `;
+  const text = ` ${words.join(' ')} `
+    .replace(/ (is|does|has) you /g, (_, verb: string) => ` ${{ is: 'are', does: 'do', has: 'have' }[verb]} you `)
+    .replace(/^ (hi|hey|hello|ok|okay)( there)?( lucy)? (?=\S)/, ' ')
+    .replace(/(\S) (lucy|please) $/, '$1 ');
   return answers.find((a) =>
-    a.phrases.some((p) => (p.endsWith('$') ? text.endsWith(` ${p.slice(0, -1)} `) : text.includes(` ${p} `))));
+    a.phrases.some((p) => {
+      const phrase = ` ${p.replace(/^\^|\$$/g, '')} `;
+      return text.includes(phrase) && (!p.startsWith('^') || text.startsWith(phrase)) && (!p.endsWith('$') || text.endsWith(phrase));
+    }));
 }
 
 /** Speech recognition splits names: "rabbit mq" becomes "rabbitmq" if the facts know the joined word. */
@@ -64,9 +71,24 @@ function joinSplitWords(words: string[], known: Set<string>): string[] {
   return out;
 }
 
+/** True when one letter is wrong, missing, extra or swapped with its neighbour. */
+function oneTypoApart(a: string, b: string): boolean {
+  let i = 0;
+  while (i < a.length && a[i] === b[i]) i++;
+  const restA = a.slice(i), restB = b.slice(i);
+  return restA.slice(1) === restB.slice(1) || restA.slice(1) === restB || restA === restB.slice(1)
+    || (restA[0] === restB[1] && restA[1] === restB[0] && restA.slice(2) === restB.slice(2));
+}
+
+/** Fixes a typo in a longer word. Short words are left alone: "scala" must not become "scale". */
+function fixTypo(word: string, known: Set<string>): string {
+  if (word.length < 6 || known.has(word) || SYNONYMS[word] || [...known].some((k) => stem(k) === stem(word))) return word;
+  return [...known, ...Object.keys(SYNONYMS)].find((k) => k.length >= 6 && oneTypoApart(word, k)) ?? word;
+}
+
 export function ask(question: string, facts: Fact[], limit = 3): Fact[] {
   const known = new Set(facts.flatMap((f) => tokenize(`${f.text} ${f.tags ?? ''}`)));
-  const terms = [...new Set(joinSplitWords(tokenize(question), known))].map((w) => [stem(w), ...(SYNONYMS[w] ? [stem(SYNONYMS[w])] : [])]);
+  const terms = [...new Set(joinSplitWords(tokenize(question), known).map((w) => fixTypo(w, known)))].map((w) => [stem(w), ...(SYNONYMS[w] ? [stem(SYNONYMS[w])] : [])]);
   if (!terms.length) return [];
 
   const docs = facts.map((f) => ({

@@ -73,6 +73,7 @@ const nav = [['About', 'about'], ['Impact', 'impact'], ['Experience', 'experienc
           <h1 id="name">{p.name}</h1>
           <p class="title">{p.title}</p>
           <p class="pitch">{p.pitch}</p>
+          <p class="scan">{p.proof.map((t, i) => <>{i > 0 && " · "}<span>{t}</span></>)}</p>
           <p class="proof">12 years building backend systems in Java and Spring Boot. Took an agri-tech platform from zero to <strong>400K+ registered farmers</strong>.</p>
           <div class="actions">
             <a class="button primary" href={p.links.resume} download>Download resume</a>

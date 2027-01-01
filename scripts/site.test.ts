@@ -11,7 +11,7 @@ const top = (q: string) => ask(q, facts)[0];
 
 test('answers common recruiter questions from the resume', () => {
   assert.match(top('Does he know Redis?')!.text, /Redis/);
-  assert.match(top('How big a team has he led?')!.text, /20|team of 10/);
+  assert.match(top('How big a team has he led?')!.text, /20|team of up to 10/);
   assert.equal(top('How do I contact him?')!.source, 'Contact');
   assert.match(top('What is his current role?')!.text, /Senior Team Lead/);
   assert.match(top('incident response')!.text, /incident/i);
@@ -48,7 +48,7 @@ test('uses set answers for common recruiter questions, and only for those', () =
     ["What's the notice period?", '#contact'],
     ['salary expectation', '#contact'],
     ['Has Mohan hired people?', undefined],
-    ['Tell me about your skills', undefined],
+    ['Tell me about your skills', '#skills'],
     ['tell me about Mohan at Accenture', undefined],
     ['Which languages does Mohan code in?', undefined],
     ['How many users?', undefined],
@@ -58,14 +58,63 @@ test('uses set answers for common recruiter questions, and only for those', () =
   assert.match(top('Where did Mohan work before?')!.text, /^(Go Digit|Accenture)/);
 });
 
+test('answers the everyday questions visitors ask first', () => {
+  const first = (q: string) => findSetAnswer(q, profile.lucyAnswers)?.lines[0] ?? top(q)?.text ?? 'nothing';
+  const cases: [string, RegExp][] = [
+    ['what is the speciality of mohan', /speciality is building backend platforms/],
+    ['what is mohans specialty', /speciality is/],
+    ["hey Lucy, what's his speciality please", /speciality is/],
+    ['What does Mohan specialize in?', /speciality is/],
+    ['what is he good at', /speciality is/],
+    ['what does Mohan do?', /speciality is/],
+    ['is he good at Java', /Java/],
+    ['what does he do at Accenture', /^Accenture/],
+    ['what projects has he worked on', /agri-tech e-commerce platform/],
+    ['tell me about a hard problem he solved', /overloaded/],
+    ['where does he work', /Zuari FarmHub/],
+    ['how long was he at Accenture', /^Accenture/],
+    ['what was his first job', /Accenture/],
+    ['how many people does he manage', /team of up to 10/],
+    ['how many people use the platform', /400,000/],
+    ['is he leading a team', /led|team/i],
+    ['are you an AI?', /scripted guide/],
+    ['hi', /I'm Lucy/],
+    ['hello Lucy', /I'm Lucy/],
+    ['rabitmq', /RabbitMQ/],
+    ['postgressql', /PostgreSQL/],
+  ];
+  for (const [q, want] of cases) assert.match(first(q), want, q);
+});
+
 test('returns nothing for topics the resume does not cover', () => {
-  for (const q of ['kubernetes', 'salary', 'k8s', 'the', '']) assert.deepEqual(ask(q, facts), [], q);
+  for (const q of ['kubernetes', 'salary', 'k8s', 'the', '', 'does he know python', 'kafka', 'scala', 'terraform', 'typescript', 'capital of France']) assert.deepEqual(ask(q, facts), [], q);
 });
 
 test('generated files never publish placeholders or TODOs', () => {
   const site = 'https://example.com';
   const out = llmsTxt(site) + curlCard(site) + JSON.stringify(resumeJson(site)) + JSON.stringify(facts);
   assert.doesNotMatch(out, /EMAIL_HERE|_URL|DESIGN_LINK|TODO|Confirm/);
+});
+
+test('every surface uses the current resume wording', () => {
+  const site = 'https://example.com';
+  const all = llmsTxt(site) + curlCard(site) + JSON.stringify(resumeJson(site)) + JSON.stringify(facts) + JSON.stringify(profile);
+  assert.doesNotMatch(all, /team of 10|leading 10|Best Performer/i);
+  assert.match(llmsTxt(site), /Built and led a team of up to 10/);
+  assert.match(JSON.stringify(resumeJson(site)), /Built and led a team of up to 10/);
+  assert.deepEqual(profile.awards.map((a) => a.title), ['Wall of Awesomeness', 'Tech Titan ×3', 'Face of the Month ×2']);
+});
+
+test('case studies name no employer, internal system or product', () => {
+  assert.doesNotMatch(
+    JSON.stringify(profile.caseStudies),
+    /Zuari|FarmHub|FarmsApp|Digit|Accenture|AWS|RabbitMQ|Spring|Postgre|Mongo|Redis|Grafana|Prometheus|Dynatrace|Razorpay|Delhivery|Firebase|Meta|Google|Gemini|Claude/,
+  );
+});
+
+test('Lucy does not answer salary or notice period', () => {
+  for (const q of ['What is his notice period?', "What's his salary?"])
+    assert.deepEqual(findSetAnswer(q, profile.lucyAnswers)?.lines, ["That's one to ask Mohan directly. I only know what's in the resume."], q);
 });
 
 test('only curl is routed to the text card', () => {

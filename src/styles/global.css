@@ -153,7 +153,7 @@ dd { max-width: 44rem; }
 .hint:empty { margin: 0; }
 @keyframes talk { from { transform: scaleY(0.25); } to { transform: scaleY(1); } }
 .suggest { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-block: 1.25rem 1rem; }
-#caption { display: grid; gap: 0.5rem; align-content: start; min-height: 13rem; }
+#caption { margin-top: 1.25rem; display: grid; gap: 0.5rem; align-content: start; min-height: 13rem; }
 #caption .detail, .speaking .said { color: var(--muted); }
 .speaking .said.now { color: var(--text); }
 #caption a { justify-self: start; padding-block: 0.625rem; }

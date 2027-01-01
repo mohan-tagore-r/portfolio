@@ -183,7 +183,7 @@
         "Does he know virtual threads?",
         "Tell me about concurrency"
       ],
-      "shortAnswer": "Mohan moved a service to Java 21 and ran its push fan-out on virtual threads, cutting live threads at campaign peak by about 79%, with the same throughput.",
+      "shortAnswer": "Mohan runs services on Java 21. He directed moving the notification service's push fan-out to virtual threads, which cut live threads at campaign peak by about 79%, with the same throughput.",
       "detail": "",
       "sectionLink": "#skills"
     },
@@ -293,7 +293,7 @@
         "Does he work with AI?",
         "What AI tools have you built?"
       ],
-      "shortAnswer": "Mohan builds AI-powered internal tools: read-only, OAuth-secured MCP connectors that put live business data in front of teams, and a marketing analytics tool (beta).",
+      "shortAnswer": "Mohan builds AI-powered internal tools: read-only, OAuth-secured MCP connectors that put live business data in front of teams, and the data-ingestion pipeline for a live marketing analytics tool.",
       "detail": "",
       "sectionLink": "#experience"
     },

@@ -78,9 +78,10 @@ export const profile = {
         'Chose a modular monolith with extracted notification and events services, so a lean team could ship fast and campaigns would not slow checkout.',
         'Designed the 10× target architecture and a phased migration roadmap.',
         'Architected an event-driven notification pipeline on RabbitMQ to absorb campaign bursts.',
+        'Traced campaign-time overload to synchronous broker publishing and directed the fixes: Java 21 virtual threads, non-blocking retries and dead-letter monitoring (~79% fewer peak threads, ~67% faster p95).',
         'Lead production incident response end to end: triage, mitigation, root-cause analysis and post-mortems.',
-        'Built AI-powered internal tools: read-only, OAuth-secured MCP connectors for business dashboards, and a marketing analytics tool (beta).',
-        'Built and led a team of up to 10 across backend, React Native and web, owning hiring, planning, code reviews and engineering standards.',
+        'Built AI-powered internal tools: read-only, OAuth-secured MCP connectors for business dashboards, and the data-ingestion pipeline for a marketing analytics tool (live MVP).',
+        'Built and led a team of up to 10 across backend, React Native and web, hiring every engineer and owning planning, code reviews and engineering standards.',
       ],
     },
     {
@@ -160,15 +161,15 @@ export const profile = {
     {
       id: 'queue-bottleneck',
       title: 'Diagnosing a message-queue bottleneck in production',
-      status: 'Designed',
+      status: 'Shipped',
       summary: 'The queue was asynchronous. Publishing to it was not.',
       context: 'The platform became overloaded during campaigns, even though the heavy work was already queued.',
       decision:
-        'I traced the overload to request threads publishing to the broker synchronously, then designed a remediation that moves publishing off those threads.',
+        'I traced the overload to request threads publishing to the broker synchronously, then directed the fixes: Java 21 virtual threads, non-blocking retries and dead-letter monitoring. Peak threads fell by about 79%, and p95 latency improved by about 67%.',
       tradeOff:
-        'Asynchronous publishing frees request threads, but a message can be lost if the process dies before it is sent. That gap has to be handled deliberately.',
+        'Virtual threads make waiting cheap, but they do not make the broker faster. Non-blocking retries can also deliver messages late, so failures need their own monitoring.',
       whereItBreaks:
-        'An in-memory publish buffer only moves the limit. If the broker stays slow, the buffer fills and something must be rejected or dropped.',
+        'Cheap threads can hide back-pressure. If the broker stays slow, waiting work builds up in memory until something must be rejected or dropped.',
       atTenX:
         'I would write events to a transactional outbox and relay them separately, with publisher confirms and alerts on publish latency.',
       todo: [],
